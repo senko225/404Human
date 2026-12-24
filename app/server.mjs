@@ -57,7 +57,27 @@ state.apis=(Array.isArray(state.apis)?state.apis:[]).filter(c=>{try{checkConnect
 // A provider is one of the CLIs or an API connection the user added.
 const connection=id=>state.apis.find(c=>c.id===id)
 const known=id=>ids.includes(id)||isApi(id)&&!!connection(id)&&!connection(id).off
-const ready=id=>isApi(id)?usable(connection(id),keys):!!installed[id]
+// Which sources may be called at all: 'both', 'cli' or 'api'. ask() below is what enforces it.
+if(!['cli','api'].includes(state.use))state.use='both'
+const allowed=id=>state.use==='both'||(state.use==='api')===isApi(id)
+const ready=id=>allowed(id)&&(isApi(id)?usable(connection(id),keys):!!installed[id])
+const able=(r,mode='live')=>mode==='demo'?r.players:r.players.filter(id=>allowed(identity(r,manager,id).provider))
+function setUse(use){
+ check(['both','cli','api'].includes(use),'無效的使用來源。')
+ check(!active&&!review.status(),'請等協作結束後再設定。')
+ const fits=id=>use==='both'||(use==='api')===isApi(id),works=id=>isApi(id)?usable(connection(id),keys):!!installed[id]
+ const next=[...ids,...state.apis.map(c=>c.id)].filter(id=>fits(id)&&works(id))
+ check(use!=='api'||next.length,'還沒有可以使用的 API 連線，請先新增。')
+ check(use!=='cli'||next.length,'沒有找到已安裝的 CLI。')
+ state.use=use
+ // The Lead must come from an allowed source. The previous one returns when it is allowed again.
+ const aside=manager.aside
+ if(aside&&fits(aside.boss)&&(known(aside.boss))){delete manager.aside;delete manager.profile;Object.assign(manager,aside)}
+ else if(!fits(manager.boss)){
+  manager.aside??={boss:manager.boss,model:manager.model||'',...(manager.profile?{profile:manager.profile}:{})}
+  manager.boss=next[0];manager.model='';delete manager.profile
+ }
+}
 const providerName=id=>names[id]||connection(id)?.name||'API'
 const modelFor=async(provider,pref,choice)=>isApi(provider)?{model:pref?.model||connection(provider)?.model||'',effort:''}:resolveModel(provider,pref,choice)
 const modelList=async(provider,refresh)=>{
@@ -67,6 +87,7 @@ const modelList=async(provider,refresh)=>{
  return apiModels(c,await keys.get(c))
 }
 async function ask(provider,prompt,dir,signal,model,effort,files,preview,web){
+ check(allowed(provider),'這位成員的來源已關閉，請在「CLI 與 API」調整。')
  if(!isApi(provider))return askCli(provider,prompt,dir,signal,model,effort,files,preview,web)
  const c=connection(provider)
  check(usable(c,keys),'這個 API 連線需要重新輸入金鑰。')
@@ -168,7 +189,7 @@ async function executeTurn(a,plan){
  if(mode==='live')index.sync(state,notes.list())
  const context=mode==='live'&&!guarded?index.context(a.topic,role,r.id,current.skip,!!r.branch):{text:'',refs:[]}
  const policy=policyOf(a.round)
- const prompt=buildPrompt({lang:a.round.lang,room:r,project:state.projects.find(p=>p.rooms.includes(r)).name,labels,role,kind,task,web,policy,note:guarded?'':note,duty,memory:context.text,messages,position:a.round.position,files:a.files,provider:isApi(provider)&&!connection(provider)?.images?'agy':provider,topic:a.topic})
+ const prompt=buildPrompt({lang:a.round.lang,room:{...r,players:able(r,mode)},project:state.projects.find(p=>p.rooms.includes(r)).name,labels,role,kind,task,web,policy,note:guarded?'':note,duty,memory:context.text,messages,position:a.round.position,files:a.files,provider:isApi(provider)&&!connection(provider)?.images?'agy':provider,topic:a.topic})
  let output
  if(mode==='demo'){
   await delay(950,null,{signal:signal})
@@ -232,9 +253,9 @@ async function executeTurn(a,plan){
 async function run(a){
  const {r,topic}=a
  let failed=false
- const policy=policyOf(a.round)
+ const policy=policyOf(a.round),players=able(r,a.mode)
  const endTask=()=>policy.bossEndTask+(a.round.lenses?lensSummary(a.round.lenses,Object.fromEntries(r.members.map(m=>[m.id,m.name])),a.round.lang):'')
- const explicitMentions=mentions(r,topic).filter(x=>r.players.includes(x))
+ const explicitMentions=mentions(r,topic).filter(x=>players.includes(x))
  let chosen=[...explicitMentions]
  const managed=!policy.independent&&r.on&&(!chosen.length||namesLead(r,topic))
  const capped=memberCap(policy,explicitMentions.length)
@@ -250,18 +271,18 @@ async function run(a){
  }
  if(managed){
  const plan=await turn(a,'boss',policy.bossPlanTask)
- chosen=mentions(r,plan).filter(x=>r.players.includes(x))
+ chosen=mentions(r,plan).filter(x=>players.includes(x))
  if(capped)chosen=chosen.slice(0,capped)
  if(!chosen.length)return
  }else if(policy.independent){
   // Keep the cast with the round, so recovery asks the same members.
   chosen=a.round.cast??=chosen.length?chosen:r.players.filter(id=>a.mode==='demo'||ready(identity(r,manager,id).provider))
-  check(chosen.length>=2,'對照至少需要兩位已安裝 CLI 的成員，請在「CLI 成員」調整。')
+  check(chosen.length>=2,'對照至少需要兩位可以使用的成員，請在「協作成員」或「CLI 與 API」調整。')
   check(chosen.length<roundLimit,'對照最多 5 位成員，請用 @ 指定要參與的人。')
   if(a.round.lens)a.round.lenses??=assignLenses(chosen,r.rounds.filter(x=>x!==a.round&&x.lenses).length)
- }else if(!chosen.length)chosen=capped?r.players.slice(0,capped):[...r.players]
+ }else if(!chosen.length)chosen=capped?players.slice(0,capped):[...players]
  const {follow}=await dispatchMembers({
-  players:r.players,chosen,managed,...(policy.independent?{reserve:1}:{}),signal:a.ctrl.signal,concurrency:a.round.concurrency||1,
+  players,chosen,managed,...(policy.independent?{reserve:1}:{}),signal:a.ctrl.signal,concurrency:a.round.concurrency||1,
   maxMembers:capped,allowFollow:policy.allowFollow,
   targets:reply=>mentions(r,reply),
   onWaiting:ids=>{a.waiting=ids},
@@ -349,6 +370,10 @@ function command(b){
   state.lang=b.lang
   broadcast();return 'ok'
  }
+ if(b.action==='setUse'){
+  setUse(b.use)
+  broadcast();return 'ok'
+ }
  if(b.action==='clearHidden'){
   hidden.clear()
   broadcast();return 'ok'
@@ -392,8 +417,13 @@ function command(b){
  check(typeof topic==='string'&&topic&&topic.length<=2400,'請輸入 1 到 2400 字')
  let replyTo=demo||b.revise?undefined:validateReply(r,b.replyTo)
  const files=demo?[]:validateFiles(b.attachments)
- if(!demo)check(mentions(r,topic).every(id=>r.players.includes(id)),'被點名的成員尚未啟用。')
- const collabPlan=b.collab!==undefined?resolveCollab({collab:b.collab,topic,parallel:b.parallel,players:r.players,mentioned:mentions(r,topic).filter(id=>r.players.includes(id)),hasAttachments:files.length>0}):null
+ const team=able(r,b.mode)
+ if(!demo){
+  check(mentions(r,topic).every(id=>r.players.includes(id)),'被點名的成員尚未啟用。')
+  check(mentions(r,topic).every(id=>team.includes(id)),'被點名的成員來源已關閉，請在「CLI 與 API」調整。')
+  check(team.length,'這個對話沒有可用來源的成員，請在「協作成員」或「CLI 與 API」調整。')
+ }
+ const collabPlan=b.collab!==undefined?resolveCollab({collab:b.collab,topic,parallel:b.parallel,players:team,mentioned:mentions(r,topic).filter(id=>team.includes(id)),hasAttachments:files.length>0}):null
  check(b.web===undefined||typeof b.web==='boolean','無效的聯網設定。')
  if(b.web){
   check(!demo&&['compare','research'].includes(b.collab),'聯網查證只能用於對照或研究模式。')
@@ -442,11 +472,12 @@ function command(b){
  }
  if(b.action==='config'){
   if(b.memberRevision!==undefined)check(b.memberRevision===(r.memberRevision??0)&&b.previous===JSON.stringify([r.on,r.players,manager.boss,manager.model||'']),'團隊設定已變更，請重新開啟。')
+ check(b.boss===manager.boss||allowed(b.boss),'主管的來源已關閉，請在「CLI 與 API」調整。')
  check((known(b.boss)||b.boss===manager.boss)&&typeof b.on==='boolean'&&Array.isArray(b.players))
  const selected=selectTeam(r,b.players,b.on)
  check(typeof b.model==='string'&&/^(?:[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,89})?$/.test(b.model),'請輸入 CLI 支援的模型 ID')
  if(b.boss!==manager.boss||b.model!==manager.model)check(!active,'請等本輪結束後再變更全域主管。')
- if(manager.boss!==b.boss||manager.model!==b.model)delete manager.profile
+ if(manager.boss!==b.boss||manager.model!==b.model){delete manager.profile;delete manager.aside}
  manager.boss=b.boss;manager.model=b.model;r.on=b.on;r.players=selected
  }else if(b.action==='memory'){
  check((b.role==='boss'||r.members.some(m=>m.id===b.role))&&typeof b.text==='string')
@@ -478,7 +509,8 @@ async function apiCommand(b){
   check(old)
   const used=manager.boss===old.id||[...state.projects,...(state.archivedProjects||[])].some(p=>p.rooms.some(r=>r.members.some(m=>m.provider===old.id)))
   keys.remove(old.id)
-  if(manager.boss===old.id){manager.boss=ids.find(id=>installed[id])||'claude';manager.model='';delete manager.profile}
+  if(manager.aside?.boss===old.id)delete manager.aside
+  if(manager.boss===old.id){manager.boss=[...ids,...state.apis.map(c=>c.id)].find(id=>id!==old.id&&ready(id))||'claude';manager.model='';delete manager.profile}
   // Old conversations still name members that used it, so keep the name and nothing else in use.
   if(used)old.off=true
   else state.apis.splice(state.apis.indexOf(old),1)
@@ -513,7 +545,7 @@ const server=http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff')
  try{
  check(req.headers.host===host&&(!req.headers.origin||req.headers.origin===url)&&(!req.headers['sec-fetch-site']||['none','same-origin'].includes(req.headers['sec-fetch-site'])),'拒絕跨站連線')
- if(req.method==='GET'&&req.url==='/status')return res.end(JSON.stringify({app:'404Human',version:'1.11.0',busy:!!active||!!review.status()}))
+ if(req.method==='GET'&&req.url==='/status')return res.end(JSON.stringify({app:'404Human',version:'1.12.0',busy:!!active||!!review.status()}))
  if(req.method==='GET'&&Object.hasOwn(files,req.url)){
  const [file,type]=files[req.url];res.setHeader('Content-Type',type+'; charset=utf-8');
  const body=readFileSync(join(root,'public',file))
@@ -578,7 +610,7 @@ const server=http.createServer(async(req,res)=>{
   if(b.op==='collaborate'){
    check(!active,'請等目前討論結束再送審。')
    const room=project.rooms.find(r=>r.id===b.room)
-   reviewRecipients(room,b.team,b.memberRevision??0)
+   check(reviewRecipients(room,b.team,b.memberRevision??0).every(allowed),'這位成員的來源已關閉，請在「CLI 與 API」調整。')
    if(b.expectedModels!==undefined)check(JSON.stringify(b.expectedModels)===JSON.stringify(b.team.map(id=>room.models?.[id]||null)),'模型設定已變更，請重新確認送審對象。')
    reviewRoom=room
    const result=review.start(b,project.rooms[0].id,room.players,state.lang)

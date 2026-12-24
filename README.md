@@ -68,10 +68,12 @@ Use the menu at the top right to choose English, Traditional Chinese or Simplifi
 
 API members and CLI members can answer in the same round, and an API member can also be the Lead.
 
-1. Choose "API connections" on the left, then "Add API connection".
+1. Choose "CLI and API" on the left, then "Add API connection".
 2. Pick a service. OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter and Ollama are filled in for you. For anything else choose "Other" and enter its address; it must accept the OpenAI-compatible or the Anthropic format.
 3. Paste your key and choose "Check connection and load models". Pick a model, or type its ID.
-4. Save. The new member joins the current conversation if there is room. To use it in another conversation, choose "CLI members" on the left, then "Add member", and pick this connection.
+4. Save. The new member joins the current conversation if there is room. To use it in another conversation, choose "Members" on the left, then "Add member", and pick this connection.
+
+**Choosing what may be called.** At the top of "CLI and API" you can allow both, CLIs only or APIs only. It applies to every conversation. A source that is off is never called; its members stay on the list. If the Lead comes from that source, another one stands in until you turn it back on.
 
 Good to know:
 - The API service charges for what you use, separately from any ChatGPT or Claude subscription. Set a spending limit with the service if it offers one.

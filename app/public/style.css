@@ -413,3 +413,9 @@ dialog #noteType{flex:none;width:auto}
 .apiRow>button{width:auto}
 .apiRow small{display:block;overflow-wrap:anywhere}
 .apiRow .avatar{--c:#f2c879}
+#useChoices{display:grid;gap:6px;margin:8px 0}
+#useChoices label{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:center;padding:9px 12px;border:1px solid #ffffff15;border-radius:10px;cursor:pointer}
+#useChoices label:has(:checked){background:#85e6cb0b;border-color:#85e6cb52}
+#useChoices input{width:16px;height:16px;margin:0;accent-color:#85e6cb}
+#useChoices small{display:block}
+#popup h3{font-size:15px;margin:14px 0 6px}

@@ -64,11 +64,10 @@ const english=Object.fromEntries(String.raw`
 待確認	to confirm
 想法收藏	Saved ideas
 角色記憶	Role notes
-CLI 成員	CLI members
 匯出對話	Export conversation
 預設	default
 模型與投入程度	Model and effort
-主管使用的 CLI	CLI used by the Lead
+主管使用的模型	Model the Lead uses
 協作成員 ·	Members ·
 發言進度	Progress
 已回覆	Replied
@@ -391,7 +390,7 @@ B。原始內容會先備份。其他程式若已修改檔案，這次寫入會�
 已新增一份本機備份。	A local backup was added.
 回到檔案	Back to file
 協作修改	Edit with members
-請先在 CLI 成員中啟用至少兩個不同的工具。	Turn on members from at least two different CLIs first.
+請先在「協作成員」啟用至少兩個不同來源的成員。	Turn on members from at least two different sources under “Members” first.
 請先完成或重設手動草稿，再選取原檔範圍。	Finish or reset your draft, then select part of the original file.
 請在編輯區反白選取要修改的 1 到 4000 個字元。	Select 1 to 4000 characters to change.
 協作修改與交叉審查	Edit and cross-review
@@ -657,7 +656,7 @@ Shift + 點麥克風可重新選擇。也可在輸入框按 Win + H 使用 Windo
 已達每輪呼叫上限。	This round has reached its call limit.
 未取得公開回覆	No reply was received
 記憶寫入失敗，本次討論將繼續。	Memory could not be saved. The discussion continues.
-對照至少需要兩位已安裝 CLI 的成員，請在「CLI 成員」調整。	Compare needs at least two members whose CLI is installed. Change this under “CLI members”.
+對照至少需要兩位可以使用的成員，請在「協作成員」或「CLI 與 API」調整。	Compare needs at least two members that can answer. Change this under “Members” or “CLI and API”.
 對照最多 5 位成員，請用 @ 指定要參與的人。	Compare allows up to 5 members. Use @ to choose who takes part.
 少於兩位成員完成回覆，無法對照。可在任務看板重試失敗的成員。	Fewer than two members replied, so there is nothing to compare. You can retry the failed ones on the task board.
 本輪中斷，請從任務看板決定是否繼續。	This round was interrupted. Decide on the task board whether to continue.
@@ -833,7 +832,7 @@ API 成員可以和 CLI 成員在同一輪一起回答。費用由 API 服務依
 已連線，找到	Connected. Found
 個模型。請在模型 ID 欄選擇或輸入。	models. Choose or type one in the Model ID box.
 已儲存，並加入目前對話。	Saved and added to this conversation.
-已儲存。可在「CLI 成員」選擇要參與的成員。	Saved. Choose who takes part under “CLI members”.
+已儲存。可在「協作成員」選擇要參與的成員。	Saved. Choose who takes part under “Members”.
 移除連線和金鑰	Remove connection and key
 移除 API 連線？	Remove this API connection?
 會刪除這台電腦上的金鑰。使用它的成員會留在名單，但無法再回答。對話紀錄不受影響。	This deletes the key from this computer. Members that use it stay on the list but can no longer answer. Conversations are not affected.
@@ -875,6 +874,27 @@ API 沒有提供模型清單，請直接輸入模型 ID。	The API gave no model
 找不到這個 API 連線。	This API connection was not found.
 最多 12 個 API 連線。	Up to 12 API connections.
 請輸入 API 金鑰。更換網址後也需要重新輸入。	Enter the API key. It is needed again after changing the address.
+CLI 與 API	CLI and API
+這個程式可以呼叫	This program may call
+使用來源	Sources to use
+CLI 和 API	CLI and API
+兩種成員可以在同一輪混用	Both kinds of member can answer in the same round
+只用 CLI	CLI only
+使用 CLI 已登入的帳號，不呼叫 API 連線	Uses the accounts your CLIs are signed in to, and never calls an API connection
+只用 API	API only
+不使用 CLI 的訂閱額度	Uses no CLI subscription quota
+· 只用 CLI	· CLI only
+· 只用 API	· API only
+適用於所有對話。關閉的來源不會被呼叫，成員和設定會保留。主管：	Applies to every conversation. A source that is off is never called. Members and settings are kept. Lead: 
+來源已關閉	Source is off
+已儲存。目前設為只用 CLI，要使用它請在「CLI 與 API」變更。	Saved. Only CLIs are in use now. Change that under “CLI and API” to use it.
+無效的使用來源。	Invalid source setting.
+還沒有可以使用的 API 連線，請先新增。	No API connection is ready yet. Add one first.
+沒有找到已安裝的 CLI。	No installed CLI was found.
+這位成員的來源已關閉，請在「CLI 與 API」調整。	This member’s source is off. Change it under “CLI and API”.
+被點名的成員來源已關閉，請在「CLI 與 API」調整。	The source of a member you named is off. Change it under “CLI and API”.
+這個對話沒有可用來源的成員，請在「協作成員」或「CLI 與 API」調整。	No member here has a source that is on. Change this under “Members” or “CLI and API”.
+主管的來源已關閉，請在「CLI 與 API」調整。	The Lead’s source is off. Change it under “CLI and API”.
 `.trim().split('\n').map(line=>line.split('\t')))
 // Server text with something filled in. The parts in brackets are translated too when they are known.
 const englishPatterns=[

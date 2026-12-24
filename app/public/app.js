@@ -8,7 +8,11 @@ const members=['codex','claude','agy']
 // Everything that can answer: the CLIs plus the API connections that are ready.
 const isApi=id=>String(id).startsWith('api_')
 const apiReady=()=>(state?.apis||[]).filter(c=>c.ready)
+// The reader can limit calls to the CLIs or to the APIs. The server enforces it; the page only explains it.
+const allowed=id=>!['cli','api'].includes(state?.use)||(state.use==='api')===isApi(id)
+const usablePlayers=()=>(r?.players||[]).filter(id=>allowed(roster[id]?.provider))
 const providerIds=current=>[...members,...(state?.apis||[]).filter(c=>c.ready||c.id===current).map(c=>c.id)]
+const bossIds=()=>providerIds(state.manager.boss).filter(id=>allowed(id)||id===state.manager.boss)
 const providerName=id=>defaultNames[id]||state?.apis?.find(c=>c.id===id)?.name||'API'
 let names=defaultNames,roster={},memberIds=members,rosterKey='',mentionRE
 function setRoster(list){
@@ -100,7 +104,7 @@ function drawDispatchMode(){
   }
  }
  if(!job&&el('notice')){
-  el('notice').textContent=compare?(probing?T('追問 · 成員各自表態，並說明什麼會讓他們改變看法 · 通常 '):useLens()?T('對照 · 成員從不同視角作答，每輪輪換 · 通常 '):T('對照 · 成員同時各自作答，再整理共識、分歧與遺漏 · 通常 '))+(((probing&&comparisonAt(replyDrafts.get(room).position).cast?.filter(id=>r.players.includes(id)).length)||r?.players.length||0)+1)+T(' 次呼叫')+(useWeb()?T(' · 聯網成員不讀取私人備註與長期記憶'):''):quick?T('快速回答 · 1 位成員，點名多位時只由他們回覆 · 每輪最多 6 次呼叫'):autoDefault?T('自動模式 · 依問題自動挑選模式與依序／平行 · 每輪最多 6 次呼叫'):collabLabels[collab]+' · '+(mode?T('平行協作（同批最多 2 位）'):T('依序協作'))+T(' · 每輪最多 6 次呼叫')+(useWeb()?T(' · 聯網成員不讀取私人備註與長期記憶'):'')
+  el('notice').textContent=compare?(probing?T('追問 · 成員各自表態，並說明什麼會讓他們改變看法 · 通常 '):useLens()?T('對照 · 成員從不同視角作答，每輪輪換 · 通常 '):T('對照 · 成員同時各自作答，再整理共識、分歧與遺漏 · 通常 '))+(((probing&&comparisonAt(replyDrafts.get(room).position).cast?.filter(id=>usablePlayers().includes(id)).length)||usablePlayers().length||0)+1)+T(' 次呼叫')+(useWeb()?T(' · 聯網成員不讀取私人備註與長期記憶'):''):quick?T('快速回答 · 1 位成員，點名多位時只由他們回覆 · 每輪最多 6 次呼叫'):autoDefault?T('自動模式 · 依問題自動挑選模式與依序／平行 · 每輪最多 6 次呼叫'):collabLabels[collab]+' · '+(mode?T('平行協作（同批最多 2 位）'):T('依序協作'))+T(' · 每輪最多 6 次呼叫')+(useWeb()?T(' · 聯網成員不讀取私人備註與長期記憶'):'')
  }
 }
 const shownText=m=>m.who==='system'?tr(m.text):m.text
@@ -172,7 +176,7 @@ function render(){
  el('nav').innerHTML=L`<div class="tree">${btn('newRoom','plus',T('新增對話'),'item')}${btn('lookup','search',T('搜尋對話'),'item')}<h4>專案${btn('newProject','plus')}</h4>
  ${state.projects.map((proj,i)=>'<div class="projectRow">'+btn('project:'+i,'folder',proj.name,'item folder')+btn('manageProject:'+proj.rooms[0].id,'','•••','projectMore').replace('title="•••"',T('title="管理專案 · ')+h(proj.name)+T('" aria-label="管理專案 · ')+h(proj.name)+'"')+'</div>'+(proj===p?proj.rooms.map(x=>btn('room:'+x.id,'',x.name,'item thread '+(r===x?'current':''))).join(''):'')).join('')}
  ${state.archivedProjects?.length?btn('archivedProjects','box',T('已移除的專案 · ')+state.archivedProjects.length,'item removedProjects'):''}
- <hr><h4>工作區</h4>${btn('files','folder',T('專案檔案'),'item')}${btn('tasks','kanban',T('任務看板')+(r.rounds?.some(x=>x.status==='等待恢復')?T(' · 中斷'):''),'item')}${btn('library','database',T('記憶中心')+(state.pending?.length?' · '+state.pending.length+T(' 待確認'):''),'item')}${btn('ideas','box',T('想法收藏')+(state.ideas?.length?' · '+state.ideas.length:''),'item')}${btn('memory','users',T('角色記憶'),'item')}${btn('config','terminal',T('CLI 成員'),'item')}${btn('apis','zap',T('API 連線')+(state.apis?.some(c=>!c.off)?' · '+state.apis.filter(c=>!c.off).length:''),'item')}${btn('export','file-text',T('匯出對話'),'item')}</div>
+ <hr><h4>工作區</h4>${btn('files','folder',T('專案檔案'),'item')}${btn('tasks','kanban',T('任務看板')+(r.rounds?.some(x=>x.status==='等待恢復')?T(' · 中斷'):''),'item')}${btn('library','database',T('記憶中心')+(state.pending?.length?' · '+state.pending.length+T(' 待確認'):''),'item')}${btn('ideas','box',T('想法收藏')+(state.ideas?.length?' · '+state.ideas.length:''),'item')}${btn('memory','users',T('角色記憶'),'item')}${btn('config','terminal',T('協作成員'),'item')}${btn('apis','zap',T('CLI 與 API')+(state.use==='cli'?T(' · 只用 CLI'):state.use==='api'?T(' · 只用 API'):''),'item')}${btn('export','file-text',T('匯出對話'),'item')}</div>
  <div id="profile" class="line">${avatar('user')}<div>你<br><small><i class="dot"></i>在線</small></div>${btn('help','settings')}</div>`
  el('channel').innerHTML=btn('home','folder',p.name,'crumb')+' / <span>'+h(r.name)+'</span>'+btn('search','search')+btn('team','users',T('團隊'))
  el('modelQuick').innerHTML=btn('model:'+(r.on?'boss':r.players[0]),'chevron-down',r.on?(state.manager.model||names[state.manager.boss])+' · '+(state.manager.profile?.effort||T('預設')):T('模型與投入程度'),'',!!state.active||!!state.review).replace('<button','<button type="button"')
@@ -182,10 +186,10 @@ function render(){
  const done=r.jobs.filter(j=>j.status==='已完成').length
  const activeRoles=new Set((job?.tasks||[]).map(t=>t.role))
  el('team').innerHTML=L`<div class="bar">主管 ${btn('toggle','',r.on?'ON':'OFF','switch '+(r.on?'on':''),!!job)}${btn('team','x','','closeTeam').replace('title="team"',T('title="收起團隊" aria-label="收起團隊"'))}</div>
- <div class="member">${avatar('boss')}<div><select id="boss" aria-label="主管使用的 CLI" ${job?'disabled':''}>${options(providerIds(state.manager.boss),state.manager.boss)}</select><small>${activeRoles.has('boss')?T('協調中'):T('全域主管 · 跨專案記憶')}</small></div></div>
+ <div class="member">${avatar('boss')}<div><select id="boss" aria-label="主管使用的模型" ${job?'disabled':''}>${options(bossIds(),state.manager.boss)}</select><small>${activeRoles.has('boss')?T('協調中'):T('全域主管 · 跨專案記憶')}</small></div></div>
  ${btn('model','settings',modelSummary(state.manager.profile||state.manager),'small',!!job)}
  <hr><h4>協作成員 · ${r.players.length} ${btn('config','settings')}</h4>
- ${r.players.map(x=>`<div class="member ${x}">${avatar(x)}<div><b class="name" title="${h(names[x])}">${h(names[x])}</b><small>${members.includes(x)?'':h(providerName(roster[x].provider))+' · '}<i class="dot"></i>${activeRoles.has(x)?T('回覆中'):waiting.includes(x)?T('等待回覆'):!state.installed[roster[x].provider]&&job?.mode!=='demo'?T('未偵測到'):tr(r.jobs.findLast(j=>j.role===x)?.status)||T('待命')}</small></div>${btn('model:'+x,'settings','','',!!job).replace('title="model:'+x+'"','title="'+h(modelSummary(r.models?.[x]))+'"')}</div>`).join('')}
+ ${r.players.map(x=>`<div class="member ${x}">${avatar(x)}<div><b class="name" title="${h(names[x])}">${h(names[x])}</b><small>${members.includes(x)?'':h(providerName(roster[x].provider))+' · '}<i class="dot"></i>${activeRoles.has(x)?T('回覆中'):waiting.includes(x)?T('等待回覆'):!allowed(roster[x].provider)&&job?.mode!=='demo'?T('來源已關閉'):!state.installed[roster[x].provider]&&job?.mode!=='demo'?T('未偵測到'):tr(r.jobs.findLast(j=>j.role===x)?.status)||T('待命')}</small></div>${btn('model:'+x,'settings','','',!!job).replace('title="model:'+x+'"','title="'+h(modelSummary(r.models?.[x]))+'"')}</div>`).join('')}
  <hr><h4>發言進度 <span>${r.jobs.length?T('已用 ')+r.jobs.length+'/'+roundLimit+' · ':''}已回覆 ${done} 次</span></h4>
  <div class="jobs">
  ${r.jobs.length?r.jobs.map(j=>`<p class="${j.status==='工作中'?'working':j.status==='失敗'?'failed':j.status==='已取消'?'cancelled':''}">${icon(j.status==='已完成'?'check':'activity')}<span>${h(stepTitle(j))}${j.retryOf?T(' · 重試'):''}</span><small>${j.status==='工作中'?T('回覆中'):tr(j.status)}</small>${j.status==='工作中'&&job?.roundId?'<button type="button" class="miniCancel" data-cancel-task="'+h(j.id)+'" data-round-id="'+h(job.roundId)+T('" title="取消這項工作" aria-label="取消 ')+h(names[j.role])+T(' 的工作">')+icon('x')+'</button>':''}</p>`).join(''):T('<p>等待新任務</p>')}
@@ -346,7 +350,7 @@ function healthList(){
 function drawHealth(){
  const box=el('health')
  if(!box)return
- const ready=healthNow?members.filter(id=>healthNow[id]==='ready').length+apiReady().length:3
+ const ready=healthNow?(state.use==='api'?0:members.filter(id=>healthNow[id]==='ready').length)+(state.use==='cli'?0:apiReady().length):3
  box.hidden=!healthNow||ready>=3
  if(box.hidden)return
  box.innerHTML='<b>'+(ready>=2?T('已有 ')+ready+T(' 個模型可用，可以直接開始。'):ready?T('目前只有 1 個模型可用，對照至少需要 2 個。'):T('先準備好至少 2 個模型。'))+'</b>'+healthList()+T('<small>依官方說明安裝，或在終端機執行上方指令，再完成登入。404Human 不會讀取或保存你的帳號與密碼。剛安裝的 CLI 需要重新啟動 404Human 才找得到。</small><button type="button" id="healthAgain">重新檢查</button>')+btn('newApi','plus',T('改用 API'))
@@ -430,7 +434,7 @@ function submit(){
   }finally{sending.delete(id);updateSend()}
  }
  const warning=attachments.length?T('<p>這一輪會將 ')+attachments.length+T(' 個附件提供給參與的 CLI。圖片只傳給 Codex 和 Claude Code，Antigravity 可看到群組文字。附件檔名及討論會留在本機，請確認沒有敏感內容。</p>'):''
- const apis=[...(r.on||collab==='compare'?[state.manager.boss]:[]),...r.players.map(id=>roster[id].provider)].filter(isApi)
+ const apis=[...(r.on||collab==='compare'?[state.manager.boss]:[]),...usablePlayers().map(id=>roster[id].provider)].filter(isApi)
  const apiNote=apis.length?T('<p>本對話有 API 成員，費用由該 API 服務依用量計算。')+(web?T('API 成員不會搜尋網頁。'):'')+(attachments.length?T('只有標明可看圖片的 API 成員會收到圖片。'):'')+'</p>':''
  const modeNote=T('協作模式：')+collabLabels[collab]+T('。')+(collab==='compare'?T('成員會同時各自作答，再由主管使用的模型整理，每輪最多 6 次呼叫。'):parallel===true?T('本次採用平行協作（同批最多 2 位成員，每輪最多 6 次呼叫）。'):T('每輪最多 6 次呼叫。'))+(web?T('成員會使用網頁搜尋，搜尋詞會送到各 CLI 的搜尋服務。請勿在本對話放入機密。'):'')
  if(attachments.length||!sessionStorage.live||apis.length&&!sessionStorage.api||job||web&&!sessionStorage.web)modal(job?T('停止本輪並插話？'):T('開始真實協作？'),warning+T('<p>公開內容會送至參與的 CLI 所屬服務，使用現有登入及帳戶額度。主管會參考歷史與備註。')+modeNote+'</p>'+apiNote,job?T('停止並發送'):T('確認發送'),send)
@@ -472,9 +476,9 @@ const actions={
  export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.history.map(m=>new Date(m.time).toLocaleString()+' '+names[m.who]+(m.mode==='demo'?T('（示範）'):'')+'\n'+shownText(m)).join('\n\n')],{type:'text/plain'}));a.download=r.name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},
  search(){el('find').hidden=!el('find').hidden;$('#find input').value='';(el('find').hidden?el('input'):$('#find input')).focus();feed()},
  demo:()=>{const p=sendParallel(room);return cmd('send',{mode:'demo',collab:getCollab(room),...(p!==undefined?{parallel:p}:{})})},toggle:()=>config({on:!r.on}),pause:()=>cmd('pause'),stop:()=>cmd('stop'),
- at(){modal(T('指名發言'),[...(r.on?['boss']:[]),...r.players].map(x=>btn('mention:'+x,'at-sign',names[x])).join('<br>'))},
+ at(){modal(T('指名發言'),[...(r.on?['boss']:[]),...usablePlayers()].map(x=>btn('mention:'+x,'at-sign',names[x])).join('<br>'))},
  mention:x=>insert('@'+names[x]+' '),idea:()=>insert(T('如何縮短 Blender 渲染時間，同時保留畫質？')),
- help(){modal(T('404Human  ·  1.11.0 測試版'),T('<p><b>對照</b>：每位成員同時各自作答，彼此看不到，最後整理共同看法、分歧、只有一人想到的重點，以及可能都漏掉的地方。</p><p><b>結論裡的「⋯」</b>：查看成員的原話、追問這一點，或收藏。追問時成員會各自表態，並說明什麼會讓他們改變看法。</p><p><b>不同視角</b>：讓成員分別以反對者、新手、務實的人作答，每輪輪換。</p><p><b>其他模式</b>：快速回答由一位成員處理；研究和創意會由主管分工；自由討論可互相回應。對照與研究可開啟聯網查證。每輪最多 6 次呼叫。</p><p>用 @ 指定成員。只指定一位時，由他直接回答。</p><p>按 Enter 發送，Shift + Enter 換行。停止會終止當前的 CLI，已送出的請求仍可能計入額度。</p><p>模型可能出錯，重要資訊請自行查證。對話存在這台電腦，提問內容會送到參與的 CLI 所屬服務。</p><p>本機服務 ')+h(location.origin)+T('<br>關閉視窗後服務仍會運作。要備份或還原，先停止本機服務，再開啟「404Human 資料管理」。</p>')+(state.hiddenCount?T('<p>有 ')+state.hiddenCount+T(' 份被隱藏的回覆保留在這台電腦，供查明原因，可能包含草稿或私人備註。位置：程式資料夾的 data\\hidden</p>')+btn('clearHidden','x',T('刪除被隱藏的回覆'),'outline')+' ':'')+btn('shutdown','square',T('停止本機服務'),'outline'))},
+ help(){modal(T('404Human  ·  1.12.0 測試版'),T('<p><b>對照</b>：每位成員同時各自作答，彼此看不到，最後整理共同看法、分歧、只有一人想到的重點，以及可能都漏掉的地方。</p><p><b>結論裡的「⋯」</b>：查看成員的原話、追問這一點，或收藏。追問時成員會各自表態，並說明什麼會讓他們改變看法。</p><p><b>不同視角</b>：讓成員分別以反對者、新手、務實的人作答，每輪輪換。</p><p><b>其他模式</b>：快速回答由一位成員處理；研究和創意會由主管分工；自由討論可互相回應。對照與研究可開啟聯網查證。每輪最多 6 次呼叫。</p><p>用 @ 指定成員。只指定一位時，由他直接回答。</p><p>按 Enter 發送，Shift + Enter 換行。停止會終止當前的 CLI，已送出的請求仍可能計入額度。</p><p>模型可能出錯，重要資訊請自行查證。對話存在這台電腦，提問內容會送到參與的 CLI 所屬服務。</p><p>本機服務 ')+h(location.origin)+T('<br>關閉視窗後服務仍會運作。要備份或還原，先停止本機服務，再開啟「404Human 資料管理」。</p>')+(state.hiddenCount?T('<p>有 ')+state.hiddenCount+T(' 份被隱藏的回覆保留在這台電腦，供查明原因，可能包含草稿或私人備註。位置：程式資料夾的 data\\hidden</p>')+btn('clearHidden','x',T('刪除被隱藏的回覆'),'outline')+' ':'')+btn('shutdown','square',T('停止本機服務'),'outline'))},
  clearHidden:async()=>{if(await cmd('clearHidden')){$('dialog').close();toast(T('已刪除。'))}},
  shutdown:()=>modal(T('停止本機服務？'),T('<p>所有視窗都會中斷連線，紀錄仍會保存。</p>'),T('確認停止'),async()=>{if(await cmd('shutdown'))connectionStatus(T('服務已停止。請先重新啟動 404Human，再按重新連線。'),true)}),
  close(){}
@@ -1024,12 +1028,12 @@ Object.assign(actions,{
  teamEdit(){
   const scope=fileScope(),s=localEditors.get(scope),f=el('draft')
   const start=f.selectionStart,end=f.selectionEnd,selection=f.value.slice(start,end)
-  const enabled=[...r.players],recipients={...roster},memberRevision=r.memberRevision??0,sourceRoom=room
+  const enabled=usablePlayers(),recipients={...roster},memberRevision=r.memberRevision??0,sourceRoom=room
   const provider=id=>recipients[id].provider
   const profiles=structuredClone(r.models||{})
   const label=id=>recipients[id].name+' · '+providerName(provider(id))+' · '+modelSummary(profiles[id])
   const back=msg=>modal(T('協作修改'),'<p>'+h(msg)+'</p>'+btn('files','',T('回到檔案')))
-  if(new Set(enabled.map(provider)).size<2)return back(T('請先在 CLI 成員中啟用至少兩個不同的工具。'))
+  if(new Set(enabled.map(provider)).size<2)return back(T('請先在「協作成員」啟用至少兩個不同來源的成員。'))
   if(f.value!==s.text.replaceAll('\r\n','\n'))return back(T('請先完成或重設手動草稿，再選取原檔範圍。'))
   if(!selection.trim()||selection.length>4000)return back(T('請在編輯區反白選取要修改的 1 到 4000 個字元。'))
   const choices=enabled.map(id=>'<option value="'+id+'">'+h(label(id))+'</option>').join('')
@@ -1579,7 +1583,7 @@ function teamSettings(){
  function rows(message=''){
   title.textContent=T('協作成員')
   const items=list.map(m=>{
-   const status=isApi(m.provider)?state.installed[m.provider]?T('可以使用'):T('需要金鑰'):state.installed[m.provider]?T('已找到 CLI'):T('未找到 CLI')
+   const status=!allowed(m.provider)?T('來源已關閉'):isApi(m.provider)?state.installed[m.provider]?T('可以使用'):T('需要金鑰'):state.installed[m.provider]?T('已找到 CLI'):T('未找到 CLI')
    const edit=members.includes(m.id)?'':'<button type="button" class="editMember" data-edit-member="'+m.id+T('" aria-label="編輯')+h(m.name)+T('">編輯</button>')
    return '<div class="teamRow"><label class="teamChoice"><input name="player" type="checkbox" value="'+m.id+'" '+(selected.includes(m.id)?'checked':'')+'>'+face(m)+'<span><b>'+h(m.name)+'</b><small>'+h(providerName(m.provider))+' · '+status+'</small>'+(m.duty?'<small>'+h(m.duty)+'</small>':'')+'</span></label>'+edit+'</div>'
   }).join('')

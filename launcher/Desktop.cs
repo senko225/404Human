@@ -8,9 +8,9 @@ using System.Windows.Forms;
 using System.Threading;
 using System.Globalization;
 [assembly:AssemblyTitle("404Human")]
-[assembly:AssemblyVersion("1.11.0.0")]
+[assembly:AssemblyVersion("1.12.0.0")]
 class Desktop {
- static string app="404Human 1.11.0";
+ static string app="404Human 1.12.0";
  static string here=AppDomain.CurrentDomain.BaseDirectory;
  // The launcher follows Windows. The page has its own language menu.
  static string say(string hant,string hans,string en){
@@ -67,7 +67,7 @@ class Desktop {
   using(var client=new WebClient()){
    client.Proxy=null;
    for(int i=0;i<80;i++){
-    try{var status=client.DownloadString(url+"/status");ready=status.Contains("\"app\":\"404Human\"")&&status.Contains("\"version\":\"1.11.0\"");break;}
+    try{var status=client.DownloadString(url+"/status");ready=status.Contains("\"app\":\"404Human\"")&&status.Contains("\"version\":\"1.12.0\"");break;}
     catch(WebException){Thread.Sleep(150);}
    }
   }
