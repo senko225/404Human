@@ -12,10 +12,37 @@ It runs on your own computer with the command line tools (CLIs) you have already
 
 ## Get started
 
-1. Download the zip from [Releases](../../releases) and extract the whole folder somewhere you can write to, such as Documents.
-2. Double-click `Start.cmd`. Node.js is included.
-3. The first screen checks the three CLIs. Have at least two ready to compare.
-4. Type a question and press Enter.
+### 1. Set up at least two CLIs
+
+404Human contains no models. The CLIs on your computer do the answering, so install and sign in to at least two of these first:
+
+| CLI | Install | Sign in |
+|---|---|---|
+| Codex | [Official guide](https://learn.chatgpt.com/docs/codex/cli) | Run `codex` in a terminal and choose to sign in with ChatGPT |
+| Claude Code | [Official guide](https://code.claude.com/docs/en/setup) | Run `claude` in a terminal and follow the browser |
+| Antigravity | [Official guide](https://antigravity.google/docs/cli/install/) | Run `agy login` in a terminal |
+
+Access and usage limits depend on your account and plan with each service.
+
+### 2. Download and open
+
+1. Download `404Human-…-beta.zip` from [Releases](../../releases), not "Source code".
+2. Extract the whole folder somewhere you can write to, such as Documents. Do not run it from inside the zip.
+3. Double-click `Start.cmd`. Node.js is included.
+4. The first screen checks the three CLIs and shows which still need installing or signing in. Restart 404Human to find a CLI you have just installed.
+
+No CLI ready yet? Choose "Offline demo" at the bottom right of the message box to look around.
+
+### 3. Ask your first question
+
+1. Leave "Compare" selected, type a question with no single right answer, such as "Should I start a personal blog or a newsletter to share what I learn about photography?", and press Enter.
+2. The members answer at the same time, side by side. Read them yourself first, then see the Lead's summary of where they agree and differ below.
+3. If you doubt a point, choose "⋯" next to it to see the members' own words or to ask about it.
+4. Choose "Save" on anything useful. You will find it under "Saved ideas" on the left.
+
+Answers are usually more useful when you include your situation and limits, such as budget, time and what you have already tried.
+
+### Requirements and safety
 
 You need 64-bit Windows. Microsoft Edge is recommended. So far this has been tested on one Windows 11 computer only; Windows 10 and other computers are unconfirmed, and reports are welcome.
 
