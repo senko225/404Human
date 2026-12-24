@@ -20,7 +20,7 @@ const literals=code=>[...code.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map(m=>new Fun
 
 test('每一段介面文字與伺服器訊息都有英文',()=>{
  const missing=new Set(),{T}=load('en')
- for(const f of ['app.js','points.js','markdown.js']){
+ for(const f of ['app.js','apis.js','points.js','markdown.js']){
   const code=read('public/'+f)
   const texts=[...[...code.matchAll(/\bT\(('(?:[^'\\\n]|\\.)*')\)/g)].map(m=>new Function('return '+m[1])()),...[...code.matchAll(/\bL`/g)].flatMap(m=>{
    // Walk the template and keep only its own text, not the code inside ${}.

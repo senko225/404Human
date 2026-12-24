@@ -6,7 +6,7 @@ import {takeQuotes,withoutQuotes} from './quotes.mjs'
 import {firstLang,langs,pick as inLang,labelsFor} from './lang.mjs'
 import {buildPrompt} from './prompt.mjs'
 import {resolveCollab,modePolicy,memberCap,assignLenses,lensTask,lensSummary} from './modes.mjs'
-import {defaultMembers,identity,mentions,selectTeam,roundLimit,checkProvider,saveMember,reviewRecipients,demoReply,namesLead} from './members.mjs'
+import {createMember,defaultMembers,identity,mentions,selectTeam,roundLimit,checkProvider,saveMember,reviewRecipients,demoReply,namesLead} from './members.mjs'
 import {publicAnswer} from './stream.mjs'
 import {forkRoom,reviseRoom} from './branch.mjs'
 import {validateReply} from './reply.mjs'
@@ -18,7 +18,8 @@ import {readFileSync,mkdirSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {setTimeout as delay} from 'node:timers/promises'
-import {ask,ids,names,detect} from './cli.mjs'
+import {ask as askCli,ids,names,detect} from './cli.mjs'
+import {apiAsk,apiModels,checkBase,checkConnection,isApi,keyStore,newId,usable} from './apis.mjs'
 import {execFile} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
 import {attachTask,publicActivity,cancelTask,retryTask,initialize,startRound,recover,priorResult,finish,verify} from './rounds.mjs'
@@ -34,12 +35,12 @@ function dirnameOf(){return fileURLToPath(new URL('.',import.meta.url))}
 const data=resolve(process.env.HUMAN_DATA||join(root,'data'))
 mkdirSync(data,{recursive:true})
 const db=new DatabaseSync(join(data,'human.db'))
-const hidden=hiddenStore(data)
+const hidden=hiddenStore(data),keys=keyStore(data)
 const editFile=workspace(db,pick,[root,data])
 let reviewRoom
 const review=collaboration(editFile,async(agent,prompt,signal,id)=>{
  const {provider,pref}=identity(reviewRoom,manager,agent)
- const cfg=await resolveModel(provider,pref)
+ const cfg=await modelFor(provider,pref)
  return ask(provider,prompt,join(data,'reviews',id,agent),signal,cfg.model,cfg.effort)
 },broadcast)
 db.exec('CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY, body TEXT)')
@@ -51,6 +52,26 @@ const state=kept||{lang,projects:[project(inLang(lang,'我的想法','My ideas')
 if(!langs.includes(state.lang))state.lang=lang
 migrate(state)
 const manager=state.manager
+// A restored database is not trusted to hold well-formed connections.
+state.apis=(Array.isArray(state.apis)?state.apis:[]).filter(c=>{try{checkConnection(c);return isApi(c.id)}catch{return false}})
+// A provider is one of the CLIs or an API connection the user added.
+const connection=id=>state.apis.find(c=>c.id===id)
+const known=id=>ids.includes(id)||isApi(id)&&!!connection(id)&&!connection(id).off
+const ready=id=>isApi(id)?usable(connection(id),keys):!!installed[id]
+const providerName=id=>names[id]||connection(id)?.name||'API'
+const modelFor=async(provider,pref,choice)=>isApi(provider)?{model:pref?.model||connection(provider)?.model||'',effort:''}:resolveModel(provider,pref,choice)
+const modelList=async(provider,refresh)=>{
+ if(!isApi(provider))return catalog(provider,refresh)
+ const c=connection(provider)
+ check(usable(c,keys),'這個 API 連線需要重新輸入金鑰。')
+ return apiModels(c,await keys.get(c))
+}
+async function ask(provider,prompt,dir,signal,model,effort,files,preview,web){
+ if(!isApi(provider))return askCli(provider,prompt,dir,signal,model,effort,files,preview,web)
+ const c=connection(provider)
+ check(usable(c,keys),'這個 API 連線需要重新輸入金鑰。')
+ return apiAsk({...c},await keys.get(c),prompt,signal,model,files,preview)
+}
 const notes=library(db)
 let index=createSearch()
 const capture=captureStore(db,notes)
@@ -63,7 +84,7 @@ const clients=new Set(), installed=detect()
 let active=null
 const rooms=()=>state.projects.flatMap(p=>p.rooms)
 for(const r of rooms())initialize(r)
-function snapshot(){return JSON.stringify({...state,archivedProjects:(state.archivedProjects||[]).map(p=>({id:p.rooms[0].id,name:p.name,count:p.rooms.length})),review:review.status()&&{...review.status(),room:reviewRoom.id},notes:entries(),pending:capture.pending(),installed,hiddenCount:hidden.count(),active:publicActivity(active)})}
+function snapshot(){return JSON.stringify({...state,apis:state.apis.map(c=>({...c,ready:usable(c,keys),keyed:keys.has(c)})),archivedProjects:(state.archivedProjects||[]).map(p=>({id:p.rooms[0].id,name:p.name,count:p.rooms.length})),review:review.status()&&{...review.status(),room:reviewRoom.id},notes:entries(),pending:capture.pending(),installed:{...installed,...Object.fromEntries(state.apis.map(c=>[c.id,usable(c,keys)]))},hiddenCount:hidden.count(),active:publicActivity(active)})}
 function broadcast(){
  save.run(JSON.stringify(state))
  const packet='data: '+snapshot()+'\n\n'
@@ -142,18 +163,19 @@ async function executeTurn(a,plan){
  signal.throwIfAborted()
  const messages=current.text
  // Searching members get no private notes or memory, so those can never end up in a query.
- const web=mode==='live'&&!!a.round.web&&role!=='boss'
+ // An API member has no search tool, but the searching members may read its answer, so it gets none either.
+ const guarded=mode==='live'&&!!a.round.web&&role!=='boss',web=guarded&&!isApi(provider)
  if(mode==='live')index.sync(state,notes.list())
- const context=mode==='live'&&!web?index.context(a.topic,role,r.id,current.skip,!!r.branch):{text:'',refs:[]}
+ const context=mode==='live'&&!guarded?index.context(a.topic,role,r.id,current.skip,!!r.branch):{text:'',refs:[]}
  const policy=policyOf(a.round)
- const prompt=buildPrompt({lang:a.round.lang,room:r,project:state.projects.find(p=>p.rooms.includes(r)).name,labels,role,kind,task,web,policy,note,duty,memory:context.text,messages,position:a.round.position,files:a.files,provider,topic:a.topic})
+ const prompt=buildPrompt({lang:a.round.lang,room:r,project:state.projects.find(p=>p.rooms.includes(r)).name,labels,role,kind,task,web,policy,note:guarded?'':note,duty,memory:context.text,messages,position:a.round.position,files:a.files,provider:isApi(provider)&&!connection(provider)?.images?'agy':provider,topic:a.topic})
  let output
  if(mode==='demo'){
   await delay(950,null,{signal:signal})
   output=demoReply(r,kind,sampleFor(a.round.lang),a.round.lang)
  }else{
 
-  const cfg=await resolveModel(provider,pref,a.round.choices?.[role])
+  const cfg=await modelFor(provider,pref,a.round.choices?.[role])
   signal.throwIfAborted()
   Object.assign(j,cfg);broadcast()
   let lastUpdate=0
@@ -201,9 +223,9 @@ async function executeTurn(a,plan){
  j.status='失敗'
  if(/^(公開|主管)回覆格式/.test(e.message)&&received){
   if(e.message.startsWith('公開'))j.hidden=true
-  hidden.save({cli:provider,model:j.model||'',kind,reason:e.message,raw:received})
+  hidden.save({cli:isApi(provider)?providerName(provider):provider,model:j.model||'',kind,reason:e.message,raw:received})
  }
- say(r,'system',(role==='boss'?'主管':labels[role])+' · '+names[provider]+'：'+e.message,mode)
+ say(r,'system',(role==='boss'?'主管':labels[role])+' · '+providerName(provider)+'：'+e.message,mode)
  return ''
  }finally{a.tasks.delete(j.id);if(active===a)broadcast()}
 }
@@ -233,7 +255,7 @@ async function run(a){
  if(!chosen.length)return
  }else if(policy.independent){
   // Keep the cast with the round, so recovery asks the same members.
-  chosen=a.round.cast??=chosen.length?chosen:r.players.filter(id=>a.mode==='demo'||installed[identity(r,manager,id).provider])
+  chosen=a.round.cast??=chosen.length?chosen:r.players.filter(id=>a.mode==='demo'||ready(identity(r,manager,id).provider))
   check(chosen.length>=2,'對照至少需要兩位已安裝 CLI 的成員，請在「CLI 成員」調整。')
   check(chosen.length<roundLimit,'對照最多 5 位成員，請用 @ 指定要參與的人。')
   if(a.round.lens)a.round.lenses??=assignLenses(chosen,r.rounds.filter(x=>x!==a.round&&x.lenses).length)
@@ -393,7 +415,7 @@ function command(b){
   const asked=replyTo&&earlier.find(x=>x.resolvedCollab==='compare'&&x.steps.some(s=>s.kind==='end'&&s.status==='已完成'&&s.reply===replyTo.position))
   if(asked){
    collabPlan.probe=true
-   const cast=(asked.cast||[]).filter(id=>r.players.includes(id)&&installed[identity(r,manager,id).provider])
+   const cast=(asked.cast||[]).filter(id=>r.players.includes(id)&&ready(identity(r,manager,id).provider))
    if(cast.length>1&&!mentions(r,topic).length)collabPlan.cast=cast
   }else if(b.lens)collabPlan.lens=true
  }
@@ -413,13 +435,14 @@ function command(b){
  check(active?.r!==r,'請先停止本輪再變更設定。')
  if(b.action==='saveMember'){
   check(!review.status(),'請等交叉審查完成後再修改成員。')
+  check(b.id!==undefined||known(b.profile?.provider),'找不到這個 API 連線。')
   const saved=saveMember(r,b)
   broadcast()
   return JSON.stringify(saved)
  }
  if(b.action==='config'){
   if(b.memberRevision!==undefined)check(b.memberRevision===(r.memberRevision??0)&&b.previous===JSON.stringify([r.on,r.players,manager.boss,manager.model||'']),'團隊設定已變更，請重新開啟。')
- check(ids.includes(b.boss)&&typeof b.on==='boolean'&&Array.isArray(b.players))
+ check((known(b.boss)||b.boss===manager.boss)&&typeof b.on==='boolean'&&Array.isArray(b.players))
  const selected=selectTeam(r,b.players,b.on)
  check(typeof b.model==='string'&&/^(?:[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,89})?$/.test(b.model),'請輸入 CLI 支援的模型 ID')
  if(b.boss!==manager.boss||b.model!==manager.model)check(!active,'請等本輪結束後再變更全域主管。')
@@ -439,7 +462,50 @@ function command(b){
  }
  broadcast();return r.id
 }
-const files={'/hans.js':['hans.js','text/javascript'],'/en.js':['en.js','text/javascript'],'/i18n.js':['i18n.js','text/javascript'],'/':['index.html','text/html'],'/style.css':['style.css','text/css'],'/markdown.js':['markdown.js','text/javascript'],'/app.js':['app.js','text/javascript'],'/points.js':['points.js','text/javascript'],'/icons.svg':['icons.svg','image/svg+xml'],'/logo.svg':['logo.svg','image/svg+xml']}
+// Adding, checking and removing API connections. The key comes in once and is never sent back.
+async function apiCommand(b){
+ const old=b.id===undefined?undefined:connection(b.id)
+ check(b.id===undefined||old,'找不到這個 API 連線。')
+ const key=typeof b.key==='string'?b.key.trim():''
+ if(b.action==='apiModels'){
+  check(['openai','anthropic'].includes(b.kind),'無效的 API 格式。')
+  const c={...old,kind:b.kind,base:checkBase(b.base)}
+  return JSON.stringify(await apiModels(c,key||(old?await keys.get(c):'')))
+ }
+ const idle=()=>check(!active&&!review.status(),'請等協作結束後再設定。')
+ idle()
+ if(b.action==='removeApi'){
+  check(old)
+  const used=manager.boss===old.id||[...state.projects,...(state.archivedProjects||[])].some(p=>p.rooms.some(r=>r.members.some(m=>m.provider===old.id)))
+  keys.remove(old.id)
+  if(manager.boss===old.id){manager.boss=ids.find(id=>installed[id])||'claude';manager.model='';delete manager.profile}
+  // Old conversations still name members that used it, so keep the name and nothing else in use.
+  if(used)old.off=true
+  else state.apis.splice(state.apis.indexOf(old),1)
+  broadcast();return 'ok'
+ }
+ check(old||state.apis.filter(c=>!c.off).length<12,'最多 12 個 API 連線。')
+ const next={id:old?.id||newId(),...checkConnection(b,state.apis.filter(c=>c!==old&&!c.off))}
+ check(key||usable(next,keys),'請輸入 API 金鑰。更換網址後也需要重新輸入。')
+ const target=b.join===true&&!old?rooms().find(x=>x.id===b.room):undefined
+ // Try the member first, so a name already taken stops everything before the key is stored.
+ const join=r=>createMember(r,{name:next.name,provider:next.id,color:'#f2c879'})
+ if(target){check(target.rounds.at(-1)?.status!=='等待恢復','請先在任務看板處理中斷的工作。');join({...target})}
+ if(key)await keys.set(next,key)
+ try{idle()}catch(e){if(!old)keys.remove(next.id);throw e}
+ if(old){
+  for(const k of Object.keys(old))delete old[k]
+  Object.assign(old,next)
+ }else state.apis.push(next)
+ let joined=false
+ if(target){
+  const id=join(target)
+  target.memberRevision=(target.memberRevision??0)+1
+  if(target.players.length<roundLimit-(target.on?2:0)){target.players.push(id);joined=true}
+ }
+ broadcast();return JSON.stringify({id:next.id,joined})
+}
+const files={'/apis.js':['apis.js','text/javascript'],'/hans.js':['hans.js','text/javascript'],'/en.js':['en.js','text/javascript'],'/i18n.js':['i18n.js','text/javascript'],'/':['index.html','text/html'],'/style.css':['style.css','text/css'],'/markdown.js':['markdown.js','text/javascript'],'/app.js':['app.js','text/javascript'],'/points.js':['points.js','text/javascript'],'/icons.svg':['icons.svg','image/svg+xml'],'/logo.svg':['logo.svg','image/svg+xml']}
 const server=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
@@ -447,7 +513,7 @@ const server=http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff')
  try{
  check(req.headers.host===host&&(!req.headers.origin||req.headers.origin===url)&&(!req.headers['sec-fetch-site']||['none','same-origin'].includes(req.headers['sec-fetch-site'])),'拒絕跨站連線')
- if(req.method==='GET'&&req.url==='/status')return res.end(JSON.stringify({app:'404Human',version:'1.10.0',busy:!!active||!!review.status()}))
+ if(req.method==='GET'&&req.url==='/status')return res.end(JSON.stringify({app:'404Human',version:'1.11.0',busy:!!active||!!review.status()}))
  if(req.method==='GET'&&Object.hasOwn(files,req.url)){
  const [file,type]=files[req.url];res.setHeader('Content-Type',type+'; charset=utf-8');
  const body=readFileSync(join(root,'public',file))
@@ -467,7 +533,7 @@ const server=http.createServer(async(req,res)=>{
   for(const id of ids)installed[id]=found[id]!=='missing'
   return res.end(JSON.stringify(found))
  }
- if(b.action==='catalog')return res.end(JSON.stringify(await catalog(b.provider,b.refresh===true)))
+ if(b.action==='catalog')return res.end(JSON.stringify(await modelList(b.provider,b.refresh===true)))
  if(b.action==='setModel'||b.action==='setModels'){
   const edits=b.action==='setModel'?[b]:b.edits
   const target=rooms().find(x=>x.id===b.room)
@@ -477,7 +543,7 @@ const server=http.createServer(async(req,res)=>{
   check(new Set(edits.map(x=>x.role)).size===edits.length)
   const changes=await Promise.all(edits.map(async edit=>{
    const boss=edit.role==='boss'
-   check(ids.includes(edit.provider))
+   check(known(edit.provider),'找不到這個 API 連線。')
    const pref=profile(edit.effort?await catalog(edit.provider):[],edit,boss)
    return {edit,boss,pref}
   }))
@@ -503,6 +569,7 @@ const server=http.createServer(async(req,res)=>{
   }
   broadcast();return res.end('ok')
  }
+ if(['apiModels','saveApi','removeApi'].includes(b.action))return res.end(await apiCommand(b))
  if(b.action==='cancelReview'){review.cancel(b.id);return res.end('ok')}
  if(review.status())check(!['send','recover','config','shutdown','file'].includes(b.action),'檔案交叉審查中，請先等待或中止。')
  if(b.action==='file'){

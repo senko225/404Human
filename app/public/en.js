@@ -810,9 +810,75 @@ Codex 要求使用工具，已停止	Codex asked to use a tool, so it was stoppe
 請先驗收本次送審版本。	Accept the reviewed version first.
 寫入前檔案已變更，請重新選取。	The file changed before writing. Choose it again.
 寫入或驗證失敗。已保存原始備份，請重新選取並檢查。	Writing or checking failed. The original was backed up. Choose the file again and check it.
+API 連線	API connections
+改用 API	Use an API
+本對話有 API 成員，費用由該 API 服務依用量計算。	This conversation has API members. That API service charges for what they use.
+API 成員不會搜尋網頁。	 API members do not search the web.
+只有標明可看圖片的 API 成員會收到圖片。	 Only API members marked as able to see images receive them.
+投入程度由 API 模型的預設決定。	The API model’s own default decides the effort.
+清單來自 API 服務，實際權限與費用依供應商而定。	This list comes from the API service. Actual access and cost depend on the provider.
+使用連線預設 ·	Connection default ·
+需要金鑰	Key needed
+使用的 CLI 或 API	CLI or API to use
+插頭	Plug
+API 成員可以和 CLI 成員在同一輪一起回答。費用由 API 服務依用量計算，和訂閱方案分開。	API members can answer in the same round as CLI members. The API service charges by use, separately from any subscription plan.
+還沒有 API 連線。	No API connections yet.
+新增 API 連線	Add API connection
+編輯 API 連線	Edit API connection
+服務	Service
+其他	Other
+同時加入目前對話	Also add it to this conversation
+已儲存，留空則不變更	Saved. Leave empty to keep it
+本機服務通常不需要金鑰。	Local services usually need no key.
+已連線，找到	Connected. Found
+個模型。請在模型 ID 欄選擇或輸入。	models. Choose or type one in the Model ID box.
+已儲存，並加入目前對話。	Saved and added to this conversation.
+已儲存。可在「CLI 成員」選擇要參與的成員。	Saved. Choose who takes part under “CLI members”.
+移除連線和金鑰	Remove connection and key
+移除 API 連線？	Remove this API connection?
+會刪除這台電腦上的金鑰。使用它的成員會留在名單，但無法再回答。對話紀錄不受影響。	This deletes the key from this computer. Members that use it stay on the list but can no longer answer. Conversations are not affected.
+已移除。	Removed.
+API 網址	API address
+API 格式	API format
+OpenAI 相容	OpenAI-compatible
+API 金鑰	API key
+模型 ID	Model ID
+可先讀取清單再選	You can load the list first, then choose
+檢查連線並讀取模型	Check connection and load models
+這個模型可以看圖片	This model can see images
+金鑰會用 Windows 帳戶加密，只存在這台電腦。提問內容、附件文字和相關記憶會送到上方網址。讀取模型不會送出對話。	The key is encrypted with your Windows account and stays on this computer. Questions, attached text and related memory are sent to the address above. Loading models does not send any conversation.
+無法連線到 API，請檢查網址和網路	Could not reach the API. Check the address and your network
+API 回報錯誤，回覆未完成	The API reported an error, so the reply is incomplete
+模型拒絕回答這個問題	The model declined to answer this question
+回覆超過長度上限，未完成	The reply went over the length limit and is incomplete
+API 連線中斷，回覆未完成	The API connection dropped, so the reply is incomplete
+API 沒有回傳內容	The API returned nothing
+API 回傳了無法辨識的內容，請檢查網址	The API returned something unreadable. Check the address
+API 金鑰無效或沒有權限	The API key is not valid or lacks permission
+API 帳戶餘額不足	The API account has no credit left
+找不到 API 網址或模型	The API address or model was not found
+已達 API 用量或頻率限制	The API’s usage or rate limit was reached
+內容超過 API 上限	The content is over the API’s limit
+API 服務暫時無法使用	The API service is unavailable right now
+API 拒絕了請求，請檢查金鑰、模型和網址	The API rejected the request. Check the key, model and address
+API 網址無效。	The API address is not valid.
+API 網址必須使用 https，只有本機服務可用 http。	The API address must use https. Only a local service may use http.
+連線名稱請以文字開頭，最多 24 個字元，只用文字、數字、空格、底線或連字號。	Start the connection name with a letter. Use up to 24 letters, numbers, spaces, underscores or hyphens.
+已有同名的 API 連線。	An API connection with this name already exists.
+無效的 API 格式。	Invalid API format.
+請選擇或輸入模型 ID。	Choose or type a model ID.
+API 金鑰格式不正確，請重新貼上。	The API key looks wrong. Paste it again.
+無法用 Windows 加密 API 金鑰，未儲存。	Windows could not encrypt the API key, so it was not saved.
+無法讀取 API 金鑰，請重新輸入。	Could not read the API key. Enter it again.
+API 沒有提供模型清單，請直接輸入模型 ID。	The API gave no model list. Type the model ID instead.
+這個 API 連線需要重新輸入金鑰。	This API connection needs its key entered again.
+找不到這個 API 連線。	This API connection was not found.
+最多 12 個 API 連線。	Up to 12 API connections.
+請輸入 API 金鑰。更換網址後也需要重新輸入。	Enter the API key. It is needed again after changing the address.
 `.trim().split('\n').map(line=>line.split('\t')))
 // Server text with something filled in. The parts in brackets are translated too when they are known.
 const englishPatterns=[
+ [/^(.+)（HTTP (\d+)）$/,(x,n)=>x+' (HTTP '+n+')'],
  [/^等待超過 (\d+) 秒$/,n=>'No reply within '+n+' seconds'],
  [/^找不到 (.+)，請檢查 PATH。$/,x=>x+' was not found. Check that it is installed and on PATH.'],
  [/^CLI 無法啟動 (.+)$/,x=>'The CLI could not start: '+x],

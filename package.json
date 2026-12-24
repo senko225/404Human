@@ -1,6 +1,6 @@
 {
   "name": "404human",
-  "version": "1.10.0-beta",
+  "version": "1.11.0-beta",
   "private": true,
   "description": "Ask several AI command line tools the same question and compare their answers. Runs locally on Windows.",
   "license": "MIT",

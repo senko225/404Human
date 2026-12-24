@@ -1,12 +1,13 @@
 import {randomUUID} from 'node:crypto'
 import {pick} from './lang.mjs'
+import {isApi} from './apis.mjs'
 
 const defaults=[
  ['codex','Codex','#80d8bf'],
  ['claude','Claude Code','#ff9e72'],
  ['agy','Antigravity','#93b8ff']
 ]
-const providers=defaults.map(([id])=>id)
+const providers=defaults.map(([id])=>id),avatars=[...providers,'api']
 const reserved=new Set(['boss','user','system','everyone','主管','使用者','系統','claude','agy'])
 const key=value=>value.normalize('NFKC').toLowerCase()
 const customId=/^member_[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/
@@ -16,9 +17,9 @@ export function defaultMembers(){
 }
 function validate(member,seen,names){
  const {id,provider,name,color,avatar,duty}=member
- if(seen.has(id)||!providers.includes(provider)||!(customId.test(id)||id===provider))throw Error('無效或重複的成員識別碼。')
+ if(seen.has(id)||!(providers.includes(provider)||isApi(provider))||!(customId.test(id)||providers.includes(id)&&id===provider))throw Error('無效或重複的成員識別碼。')
  if(typeof name!=='string'||!/^\p{L}[\p{L}\p{N} _-]{0,23}$/u.test(name)||name!==name.trim()||names.has(key(name)))throw Error('成員名稱無效或已使用。')
- if(typeof duty!=='string'||duty.length>800||!providers.includes(avatar)||!/^#[0-9a-f]{6}$/i.test(color))throw Error('成員外觀或職責無效。')
+ if(typeof duty!=='string'||duty.length>800||!avatars.includes(avatar)||!/^#[0-9a-f]{6}$/i.test(color))throw Error('成員外觀或職責無效。')
  seen.add(id);names.add(key(name))
 }
 export function initializeMembers(room){
@@ -32,7 +33,7 @@ export function initializeMembers(room){
 const notLead=name=>{if(key(name)==='lead')throw Error('成員名稱無效或已使用。')}
 // "@主管" or "@Lead" asks for the organiser, unless a member has that name.
 export const namesLead=(room,text)=>/@主管/.test(text)||/@lead(?![a-z0-9_-])/i.test(text)&&!room.members.some(m=>key(m.name).startsWith('lead'))
-export function createMember(room,{name,provider,avatar=provider,color='#80d8bf',duty=''}){
+export function createMember(room,{name,provider,avatar=isApi(provider)?'api':provider,color='#80d8bf',duty=''}){
  notLead(name.trim())
  const member={id:'member_'+randomUUID(),name:name.trim(),provider,avatar,color,duty}
  const members=[...room.members,member]

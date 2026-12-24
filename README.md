@@ -8,13 +8,13 @@ Talking to a single model tends to keep you on one track. 404Human helps you fin
 
 ![A comparison in 404Human](docs/compare-en.png)
 
-It runs on your own computer with the command line tools (CLIs) you have already installed and signed in to. There is no separate account and no API key. This is a beta.
+It runs on your own computer with the command line tools (CLIs) you have already installed and signed in to. There is no separate account. You can also add models through an API and mix both in one round. This is a beta.
 
 ## Get started
 
-### 1. Set up at least two CLIs
+### 1. Set up at least two models
 
-404Human contains no models. The CLIs on your computer do the answering, so install and sign in to at least two of these first:
+404Human contains no models. The simplest way is to install and sign in to at least two of these CLIs first. If you have an API key, or run Ollama on your computer, that can stand in for a CLI: see [Adding a model through an API](#adding-a-model-through-an-api).
 
 | CLI | Install | Sign in |
 |---|---|---|
@@ -64,6 +64,21 @@ Use the menu at the top right to choose English, Traditional Chinese or Simplifi
 
 "Check the web" works in Compare and Research and is off by default. If a reply in Compare is hidden because its format was wrong, that member is asked once more, which uses 1 extra call.
 
+## Adding a model through an API
+
+API members and CLI members can answer in the same round, and an API member can also be the Lead.
+
+1. Choose "API connections" on the left, then "Add API connection".
+2. Pick a service. OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter and Ollama are filled in for you. For anything else choose "Other" and enter its address; it must accept the OpenAI-compatible or the Anthropic format.
+3. Paste your key and choose "Check connection and load models". Pick a model, or type its ID.
+4. Save. The new member joins the current conversation if there is room. To use it in another conversation, choose "CLI members" on the left, then "Add member", and pick this connection.
+
+Good to know:
+- The API service charges for what you use, separately from any ChatGPT or Claude subscription. Set a spending limit with the service if it offers one.
+- API members do not search the web, even in a "Check the web" round.
+- They receive images only if you mark the model as able to see them.
+- The key is encrypted with your Windows account. It is not part of a backup, so enter it again on another computer or after changing the address.
+
 ## After a comparison
 
 - **See the words behind a point**: choose "⋯" next to any point. The summary quotes its sources, and the program shows a quote as checked only if it really appears in that member's answer. Without a quote it falls back to text matching, which may miss or be inexact. A checked quote proves the member said it, not that it proves the point.
@@ -73,7 +88,7 @@ Use the menu at the top right to choose English, Traditional Chinese or Simplifi
 
 ## Accounts and quota
 
-404Human only starts the official CLIs that you installed and signed in to. It uses your own account and quota, and never reads, stores or forwards your sign-in details. Usage counts under each service's own plan.
+For CLI members, 404Human only starts the official CLIs that you installed and signed in to. It uses your own account and quota, and never reads, stores or forwards your sign-in details. Usage counts under each service's own plan. API members are separate: they use the key you enter, and the API service bills you by use.
 
 Each service has its own terms about other programs calling its CLI, and they may change. Please check them before use.
 
@@ -84,6 +99,7 @@ Each service has its own terms about other programs calling its CLI, and they ma
 - Models can be wrong, and can be wrong together. Agreement is not proof.
 - Windows only.
 - One round at a time.
+- API connections are new and have been tested against a simulated service only, not yet against each real one.
 - Antigravity thinks for a while before text appears. A lower effort level in the model settings can help.
 - Voice input comes from the browser, which may send audio to a recognition service.
 - The file picker window is in English in every language.
