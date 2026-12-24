@@ -125,7 +125,7 @@ For CLI members, 404Human only starts the official CLIs that you installed and s
 
 Each service has its own terms about other programs calling its CLI, and they may change. Please check them before use.
 
-404Human is an independent project. It is not affiliated with or endorsed by OpenAI, Anthropic or Google. Codex, Claude Code and Antigravity are trademarks of their owners and are named only to describe compatibility.
+404Human is an independent project. It is not affiliated with or endorsed by OpenAI, Anthropic or Google. Codex, Claude Code and Antigravity are trademarks of their owners and are named only to describe compatibility and which tools helped build it.
 
 ## Known limits
 
@@ -171,6 +171,10 @@ npm test
 ```
 
 `scripts/package.mjs` builds the launcher and the portable zip on Windows. The interface text is written in Traditional Chinese in the code; `app/public/en.js` holds the English and `app/public/hans.js` converts to Simplified.
+
+## How it was made
+
+The maintainer decides what 404Human should do and builds it with help from models by OpenAI, Anthropic and Google, used through Codex, Claude Code and Antigravity.
 
 ## Licence
 

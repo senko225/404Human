@@ -125,7 +125,7 @@ API 成员和 CLI 成员可以在同一轮一起回答，API 成员也能当主�
 
 各服务对其他程序调用 CLI 有自己的条款，可能随时变动，使用前请自行确认。
 
-404Human 是独立项目，与 OpenAI、Anthropic、Google 没有隶属或合作关系。Codex、Claude Code、Antigravity 是各自拥有者的商标，这里只用来说明兼容的工具。
+404Human 是独立项目，与 OpenAI、Anthropic、Google 没有隶属或合作关系。Codex、Claude Code、Antigravity 是各自拥有者的商标，这里只用来说明兼容的工具，以及协助开发的工具。
 
 ## 已知限制
 
@@ -171,6 +171,10 @@ npm test
 ```
 
 在 Windows 执行 `scripts/package.mjs` 可建立启动器与便携版压缩包。界面文字在程序中以繁体中文撰写，英文在 `app/public/en.js`，简体由 `app/public/hans.js` 转换。
+
+## 开发方式
+
+404Human 的方向由维护者决定，开发过程得到 OpenAI、Anthropic 和 Google 三家模型的协助，使用的工具是 Codex、Claude Code 和 Antigravity。
 
 ## 授权
 
