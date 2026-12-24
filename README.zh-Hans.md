@@ -2,6 +2,8 @@
 
 [English](README.md) · [繁體中文](README.zh-Hant.md) · **简体中文**
 
+[![Latest release](https://img.shields.io/github/v/release/senko225/404Human?include_prereleases&label=release)](../../releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2064--bit-lightgrey.svg)](#) [![Stars](https://img.shields.io/github/stars/senko225/404Human?style=social)](https://github.com/senko225/404Human/stargazers)
+
 **一个问题，几种想法。** 让 Codex、Claude Code 和 Antigravity 同时回答同一个问题，再整理出它们同意什么、哪里不同、谁想到别人没想到的事。
 
 只跟一个模型聊，容易沿着同一条思路走。404Human 用来找出漏掉的角度，适合发想、做决定前的检查，以及比较不同模型的看法。
@@ -9,6 +11,16 @@
 ![404Human 的对照结果](docs/compare-zh-Hans.png)
 
 程序在你的电脑上运行，使用你已安装并登录的命令行工具（CLI），不需要另外注册账号。也可以用 API 加入其他模型，在同一轮混合使用。目前为测试版。
+
+## 适合问几种想法的问题
+
+404Human 最适合没有单一正确答案的问题，例如：
+
+- 「我在薪水较高的工作和生活平衡较好的工作之间犹豫，该衡量什么？我可能漏了什么？」
+- 「帮我检查这个计划，指出它最可能失败的地方。」
+- 「用三种方式解释这个主题，再指出这些解释互相矛盾之处。」
+
+最有价值的通常不是平均答案，而是只有一个模型提到的那一点，以及所有模型共同默认的那个假设。
 
 ## 开始使用
 

@@ -2,6 +2,8 @@
 
 **English** · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
 
+[![Latest release](https://img.shields.io/github/v/release/senko225/404Human?include_prereleases&label=release)](../../releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2064--bit-lightgrey.svg)](#) [![Stars](https://img.shields.io/github/stars/senko225/404Human?style=social)](https://github.com/senko225/404Human/stargazers)
+
 **One question, several minds.** Ask Codex, Claude Code and Antigravity the same thing at the same time, then see where they agree, where they differ, and what only one of them noticed.
 
 Talking to a single model tends to keep you on one track. 404Human helps you find the angle you missed. It suits brainstorming, checking a decision before you make it, and comparing how models think.
@@ -9,6 +11,16 @@ Talking to a single model tends to keep you on one track. 404Human helps you fin
 ![A comparison in 404Human](docs/compare-en.png)
 
 It runs on your own computer with the command line tools (CLIs) you have already installed and signed in to. There is no separate account. You can also add models through an API and mix both in one round. This is a beta.
+
+## Questions worth asking several minds
+
+404Human is at its best when there is no single right answer. Try things like:
+
+- "I'm choosing between a job offer with higher pay and one with better work-life balance. What should I weigh, and what might I be missing?"
+- "Review this plan and tell me where it is most likely to fail."
+- "Explain this topic three ways, then point out where the explanations disagree."
+
+The interesting part is rarely the average answer. It is the point only one model raised, and the assumption all of them shared.
 
 ## Get started
 
