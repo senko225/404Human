@@ -1,0 +1,94 @@
+# 404Human
+
+**English** · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
+
+**One question, several minds.** Ask Codex, Claude Code and Antigravity the same thing at the same time, then see where they agree, where they differ, and what only one of them noticed.
+
+Talking to a single model tends to keep you on one track. 404Human helps you find the angle you missed. It suits brainstorming, checking a decision before you make it, and comparing how models think.
+
+![A comparison in 404Human](docs/compare-en.png)
+
+It runs on your own computer with the command line tools (CLIs) you have already installed and signed in to. There is no separate account and no API key. This is a beta.
+
+## Get started
+
+1. Download the zip from [Releases](../../releases) and extract the whole folder somewhere you can write to, such as Documents.
+2. Double-click `Start.cmd`. Node.js is included.
+3. The first screen checks the three CLIs. Have at least two ready to compare.
+4. Type a question and press Enter.
+
+You need 64-bit Windows. Microsoft Edge is recommended. So far this has been tested on one Windows 11 computer only; Windows 10 and other computers are unconfirmed, and reports are welcome.
+
+The program is not digitally signed, so Windows may show "Windows protected your PC". Make sure the file comes from a source you trust before running it. Each release lists a SHA-256 value you can check.
+
+## Language
+
+Use the menu at the top right to choose English, Traditional Chinese or Simplified Chinese. It changes the interface and the language members reply in. The first start follows Windows. Earlier messages stay as they were written.
+
+## Modes
+
+| Mode | Good for | Usual number of calls |
+|---|---|---|
+| Compare (default) | Finding agreement, differences and gaps | Members plus 1 |
+| Quick answer | Simple questions | 1 to 3 |
+| Research, Creative | The Lead divides the work and members build on each other | Up to 6 |
+| Discussion | General conversation | Up to 6 |
+| Auto | Picks a mode from your question | Varies |
+
+"Check the web" works in Compare and Research and is off by default. If a reply in Compare is hidden because its format was wrong, that member is asked once more, which uses 1 extra call.
+
+## After a comparison
+
+- **See the words behind a point**: choose "⋯" next to any point. The summary quotes its sources, and the program shows a quote as checked only if it really appears in that member's answer. Without a quote it falls back to text matching, which may miss or be inexact. A checked quote proves the member said it, not that it proves the point.
+- **Ask about this**: the same members each take a position on that one point and say what would change their mind. It fills the message box first and uses quota only when you send.
+- **Viewpoints**: members answer as a sceptic, a newcomer and a pragmatist, rotated each round. Useful when you suspect they all think alike.
+- **Saved ideas**: choose "Save" on any reply, or select part of it first. Add your own thoughts, search across conversations, and export as Markdown.
+
+## Accounts and quota
+
+404Human only starts the official CLIs that you installed and signed in to. It uses your own account and quota, and never reads, stores or forwards your sign-in details. Usage counts under each service's own plan.
+
+Each service has its own terms about other programs calling its CLI, and they may change. Please check them before use.
+
+404Human is an independent project. It is not affiliated with or endorsed by OpenAI, Anthropic or Google. Codex, Claude Code and Antigravity are trademarks of their owners and are named only to describe compatibility.
+
+## Known limits
+
+- Models can be wrong, and can be wrong together. Agreement is not proof.
+- Windows only.
+- One round at a time.
+- Antigravity thinks for a while before text appears. A lower effort level in the model settings can help.
+- Voice input comes from the browser, which may send audio to a recognition service.
+- The file picker window is in English in every language.
+
+## Stop, back up and remove
+
+- Stop the local service from "?" at the top right. Closing the window alone leaves it running.
+- After stopping it, open `Manage.cmd` to back up, restore or import data from an older version.
+- To remove it, stop the service and delete the folder. Conversations are in its `data` folder and cannot be recovered once deleted.
+
+See [PRIVACY.md](PRIVACY.md) for privacy and [THIRD-PARTY.md](THIRD-PARTY.md) for third-party components.
+
+## Reporting a problem
+
+Say which Windows version and CLI versions you use and what you saw. Hidden replies are kept in `data\hidden` and may contain drafts or private notes, so read them before sharing anything.
+
+## Building from source
+
+The source has no npm dependencies. With Node.js 24 or newer:
+
+```powershell
+npm start
+```
+
+It opens by itself. If it does not, go to `http://127.0.0.1:40428`. To run the tests:
+
+```powershell
+npm test
+```
+
+`scripts/package.mjs` builds the launcher and the portable zip on Windows. The interface text is written in Traditional Chinese in the code; `app/public/en.js` holds the English and `app/public/hans.js` converts to Simplified.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

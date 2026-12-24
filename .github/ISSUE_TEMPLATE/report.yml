@@ -1,0 +1,43 @@
+name: Problem or test result · 問題或測試結果 · 问题或测试结果
+description: Something went wrong, or you tried it on another computer. English or Chinese is fine.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Leave out passwords, account names and private conversations.
+        這個頁面是公開的，請勿貼上密碼、帳號或私人對話。
+        这个页面是公开的，请勿贴上密码、账号或私人对话。
+  - type: input
+    id: version
+    attributes:
+      label: 404Human version · 版本
+      placeholder: 1.10.0 beta
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options: [Windows 11, Windows 10, "Other · 其他"]
+    validations:
+      required: true
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked · 哪些正常
+      options:
+        - label: It starts from Start.cmd · 能用 Start.cmd 開啟 · 能用 Start.cmd 打开
+        - label: The first screen finds my CLIs · 首頁能找到我的 CLI · 首页能找到我的 CLI
+        - label: A comparison finishes with a conclusion · 對照能完成並出現結論 · 对照能完成并出现结论
+        - label: It opens again after a restart, with my conversations · 重新開啟後對話仍在 · 重新打开后对话仍在
+  - type: input
+    id: cli
+    attributes:
+      label: CLI versions · CLI 版本
+      placeholder: codex --version, claude --version, agy --version
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened, and what you expected · 發生什麼，原本預期什麼 · 发生什么，原本预期什么
+    validations:
+      required: true

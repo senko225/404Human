@@ -1,0 +1,13 @@
+{
+  "name": "404human",
+  "version": "1.10.0-beta",
+  "private": true,
+  "description": "Ask several AI command line tools the same question and compare their answers. Runs locally on Windows.",
+  "license": "MIT",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node app/server.mjs --desktop",
+    "test": "node --test \"app/tests/*.test.mjs\"",
+    "package": "node scripts/package.mjs"
+  }
+}
