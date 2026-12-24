@@ -1,0 +1,35 @@
+# Pushing a version tag tests the source, builds the portable zip, starts it once and publishes it as a pre-release.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.0
+      - name: Check the tag matches the version
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - run: node --test "app/tests/*.test.mjs"
+      - run: node scripts/package.mjs
+      - name: Start the packaged program once
+        shell: pwsh
+        run: |
+          $name = "404Human-" + $env:GITHUB_REF_NAME.Substring(1)
+          Expand-Archive "dist/$name.zip" "$env:RUNNER_TEMP/try"
+          Start-Process "$env:RUNNER_TEMP/try/$name/404Human.exe" -ArgumentList '--headless'
+          $status = Invoke-RestMethod http://127.0.0.1:40428/status -MaximumRetryCount 20 -RetryIntervalSec 1
+          $status | ConvertTo-Json
+          if ($status.app -ne '404Human') { throw 'The packaged program did not start' }
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 --verify-tag --prerelease --title "404Human ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
