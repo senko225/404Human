@@ -39,7 +39,8 @@ npm test
 - Run `npm test` before sending.
 - The interface text is written in Traditional Chinese in the code;
   `app/public/en.js` holds the English and `app/public/hans.js` converts to
-  Simplified. If you change interface text, update all three.
+  Simplified automatically. If you change interface text, update the English
+  too; `npm test` lists anything missing.
 - If you change the README, please update all three language versions
   (`README.md`, `README.zh-Hant.md`, `README.zh-Hans.md`) or say in the pull
   request which ones still need updating.
@@ -84,7 +85,7 @@ npm test
 
 - 變更保持小而專注，一個 PR 一個主題。
 - 送出前先跑 `npm test`。
-- 介面文字在程式碼中以繁體中文撰寫；`app/public/en.js` 是英文，`app/public/hans.js` 轉換為簡體。修改介面文字時請三者一起更新。
+- 介面文字在程式碼中以繁體中文撰寫；`app/public/en.js` 是英文，簡體由 `app/public/hans.js` 自動轉換。修改介面文字時請一併更新英文，`npm test` 會列出缺少的項目。
 - 修改 README 時，請同步更新三個語言版本（`README.md`、`README.zh-Hant.md`、`README.zh-Hans.md`），或在 PR 中註明哪些還需要更新。
 
 ## 授權

@@ -2,15 +2,34 @@
 
 **English** · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
 
-[![Latest release](https://img.shields.io/github/v/release/senko225/404Human?include_prereleases&label=release)](../../releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2064--bit-lightgrey.svg)](#) [![Stars](https://img.shields.io/github/stars/senko225/404Human?style=social)](https://github.com/senko225/404Human/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/senko225/404Human?include_prereleases&label=release)](../../releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2064--bit-lightgrey.svg)](#requirements-and-safety) [![Tests](https://github.com/senko225/404Human/actions/workflows/test.yml/badge.svg?branch=main)](../../actions/workflows/test.yml)
 
 **One question, several minds.** Ask Codex, Claude Code and Antigravity the same thing at the same time, then see where they agree, where they differ, and what only one of them noticed.
 
 Talking to a single model tends to keep you on one track. 404Human helps you find the angle you missed. It suits brainstorming, checking a decision before you make it, and comparing how models think.
 
-![A comparison in 404Human](docs/compare-en.png)
+**[Download for Windows](../../releases)** · [Get started](#get-started) · [Tell us how it went](../../issues/new/choose)
 
-It runs on your own computer with the command line tools (CLIs) you have already installed and signed in to. There is no separate account. You can also add models through an API and mix both in one round. This is a beta.
+![Three models answering the same question side by side](docs/compare-en.png)
+
+Below the answers, the Lead sums up what they share, where they differ, what only one of them noticed and what they may all have missed:
+
+![The conclusion of that round](docs/conclusion-en.png)
+
+*Both pictures show the same real round with the three CLIs, not a mock-up.*
+
+## What it does
+
+- **Separate answers first.** In Compare, members answer at the same time and do not see each other's reply in that round, so one answer does not steer the rest.
+- **A summary you can check.** "⋯" next to a point shows the members' own words. A quote is marked as checked only if it really appears in that answer.
+- **A way to dig deeper.** Ask the same members about one point, or have them answer as a sceptic, a newcomer and a pragmatist.
+- **Your own accounts.** It uses the command line tools (CLIs) you have already installed and signed in to, models added through an API, or both in one round. 404Human itself has no account.
+- **Kept on your computer.** Conversations are stored in the program's own folder. Your questions are sent to the model services you choose; see [PRIVACY.md](PRIVACY.md).
+- **Three languages.** English, Traditional Chinese and Simplified Chinese.
+
+You could open three chat windows instead. 404Human saves the copying, keeps the first answers independent and helps you trace a conclusion back to them. For a quick fact, one model is enough.
+
+This is a beta for Windows, free and open source.
 
 ## Questions worth asking several minds
 
@@ -128,7 +147,14 @@ See [PRIVACY.md](PRIVACY.md) for privacy and [THIRD-PARTY.md](THIRD-PARTY.md) fo
 
 ## Reporting a problem
 
-Say which Windows version and CLI versions you use and what you saw. Hidden replies are kept in `data\hidden` and may contain drafts or private notes, so read them before sharing anything.
+Open an [issue](../../issues/new/choose) in English or Chinese. Say which Windows version and CLI versions you use and what you saw. Hidden replies are kept in `data\hidden` and may contain drafts or private notes, so read them before sharing anything.
+
+Reports that it works are just as useful. These are the gaps right now:
+- Windows 10, and any computer other than the one it was built on
+- A real answer through each API service, including Ollama
+- English wording that sounds odd to a native speaker
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report a problem or send a change.
 
 ## Building from source
 

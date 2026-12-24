@@ -2,23 +2,42 @@
 
 [English](README.md) · [繁體中文](README.zh-Hant.md) · **简体中文**
 
-[![Latest release](https://img.shields.io/github/v/release/senko225/404Human?include_prereleases&label=release)](../../releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2064--bit-lightgrey.svg)](#) [![Stars](https://img.shields.io/github/stars/senko225/404Human?style=social)](https://github.com/senko225/404Human/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/senko225/404Human?include_prereleases&label=release)](../../releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2064--bit-lightgrey.svg)](#系统需求与安全提示) [![Tests](https://github.com/senko225/404Human/actions/workflows/test.yml/badge.svg?branch=main)](../../actions/workflows/test.yml)
 
 **一个问题，几种想法。** 让 Codex、Claude Code 和 Antigravity 同时回答同一个问题，再整理出它们同意什么、哪里不同、谁想到别人没想到的事。
 
 只跟一个模型聊，容易沿着同一条思路走。404Human 用来找出漏掉的角度，适合发想、做决定前的检查，以及比较不同模型的看法。
 
-![404Human 的对照结果](docs/compare-zh-Hans.png)
+**[下载 Windows 版](../../releases)** · [开始使用](#开始使用) · [反馈使用结果](../../issues/new/choose)
 
-程序在你的电脑上运行，使用你已安装并登录的命令行工具（CLI），不需要另外注册账号。也可以用 API 加入其他模型，在同一轮混合使用。目前为测试版。
+![三个模型并排回答同一个问题](docs/compare-zh-Hans.png)
+
+答案下方由主管整理共同看法、主要分歧、只有一人想到的事，以及大家可能都漏掉的地方：
+
+![同一轮的结论](docs/conclusion-zh-Hans.png)
+
+*两张图来自同一轮真实对话，由三个 CLI 实际回答，不是示意图。*
+
+## 它能做什么
+
+- **先各自作答**：在对照模式，成员同时回答，看不到彼此在这一轮的回复，避免被第一个答案带着走。
+- **结论可以核对**：按每一条旁边的“⋯”就能看成员原话。只有确实出现在回答里的句子，才会标为已核对。
+- **可以继续深入**：让同一批成员只针对其中一点表态，或分别以反对者、新手、务实的人作答。
+- **使用你自己的账号**：可以用已安装并登录的命令行工具（CLI）、用 API 加入的模型，或在同一轮混合使用。404Human 本身不需要注册。
+- **数据留在你的电脑**：对话保存在程序自己的文件夹，问题会传给你选择的模型服务，见 [PRIVACY.zh-Hans.md](PRIVACY.zh-Hans.md)。
+- **三种语言**：繁体中文、简体中文和英文。
+
+你也可以自己开三个聊天窗口。404Human 省去来回复制，让第一次的答案保持独立，也方便把结论对回原本的回答。如果只是查一个简单的事实，问一个模型就够了。
+
+目前是 Windows 测试版，免费且开放源代码。
 
 ## 适合问几种想法的问题
 
 404Human 最适合没有单一正确答案的问题，例如：
 
-- 「我在薪水较高的工作和生活平衡较好的工作之间犹豫，该衡量什么？我可能漏了什么？」
-- 「帮我检查这个计划，指出它最可能失败的地方。」
-- 「用三种方式解释这个主题，再指出这些解释互相矛盾之处。」
+- “我在薪水较高的工作和生活平衡较好的工作之间犹豫，该衡量什么？我可能漏了什么？”
+- “帮我检查这个计划，指出它最可能失败的地方。”
+- “用三种方式解释这个主题，再指出这些解释互相矛盾之处。”
 
 最有价值的通常不是平均答案，而是只有一个模型提到的那一点，以及所有模型共同默认的那个假设。
 
@@ -128,7 +147,14 @@ API 成员和 CLI 成员可以在同一轮一起回答，API 成员也能当主�
 
 ## 反馈问题
 
-请说明 Windows 与 CLI 的版本，以及看到的情况。被隐藏的回复保存在 `data\hidden`，可能包含草稿或私人备注，分享前请先看过内容。
+可以用中文或英文[开一则 issue](../../issues/new/choose)，说明 Windows 与 CLI 的版本，以及看到的情况。被隐藏的回复保存在 `data\hidden`，可能包含草稿或私人备注，分享前请先看过内容。
+
+能正常使用的反馈一样有帮助。目前最缺这些结果：
+- Windows 10，以及开发用电脑以外的任何电脑
+- 透过各个 API 服务取得的真实回答，包括 Ollama
+- 英文界面有没有不自然的说法
+
+反馈方式和修改程序的说明见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 从源代码执行
 

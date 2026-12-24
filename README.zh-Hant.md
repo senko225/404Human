@@ -2,15 +2,34 @@
 
 [English](README.md) · **繁體中文** · [简体中文](README.zh-Hans.md)
 
-[![Latest release](https://img.shields.io/github/v/release/senko225/404Human?include_prereleases&label=release)](../../releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2064--bit-lightgrey.svg)](#) [![Stars](https://img.shields.io/github/stars/senko225/404Human?style=social)](https://github.com/senko225/404Human/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/senko225/404Human?include_prereleases&label=release)](../../releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2064--bit-lightgrey.svg)](#系統需求與安全提示) [![Tests](https://github.com/senko225/404Human/actions/workflows/test.yml/badge.svg?branch=main)](../../actions/workflows/test.yml)
 
 **一個問題，幾種想法。** 讓 Codex、Claude Code 和 Antigravity 同時回答同一個問題，再整理出它們同意什麼、哪裡不同、誰想到別人沒想到的事。
 
 只跟一個模型聊，容易沿著同一條思路走。404Human 用來找出漏掉的角度，適合發想、做決定前的檢查，以及比較不同模型的看法。
 
-![404Human 的對照結果](docs/compare-zh-Hant.png)
+**[下載 Windows 版](../../releases)** · [開始使用](#開始使用) · [回報使用結果](../../issues/new/choose)
 
-程式在你的電腦上運作，使用你已安裝並登入的命令列工具（CLI），不需要另外註冊帳號。也可以用 API 加入其他模型，在同一輪混合使用。目前為測試版。
+![三個模型並排回答同一個問題](docs/compare-zh-Hant.png)
+
+答案下方由主管整理共同看法、主要分歧、只有一人想到的事，以及大家可能都漏掉的地方：
+
+![同一輪的結論](docs/conclusion-zh-Hant.png)
+
+*兩張圖來自同一輪真實對話，由三個 CLI 實際回答，不是示意圖。*
+
+## 它能做什麼
+
+- **先各自作答**：在對照模式，成員同時回答，看不到彼此在這一輪的回覆，避免被第一個答案帶著走。
+- **結論可以核對**：按每一條旁邊的「⋯」就能看成員原話。只有確實出現在回答裡的句子，才會標為已核對。
+- **可以繼續深入**：讓同一批成員只針對其中一點表態，或分別以反對者、新手、務實的人作答。
+- **使用你自己的帳號**：可以用已安裝並登入的命令列工具（CLI）、用 API 加入的模型，或在同一輪混合使用。404Human 本身不需要註冊。
+- **資料留在你的電腦**：對話保存在程式自己的資料夾，問題會傳給你選擇的模型服務，見 [PRIVACY.zh-Hant.md](PRIVACY.zh-Hant.md)。
+- **三種語言**：繁體中文、簡體中文和英文。
+
+你也可以自己開三個聊天視窗。404Human 省去來回複製，讓第一次的答案保持獨立，也方便把結論對回原本的回答。如果只是查一個簡單的事實，問一個模型就夠了。
+
+目前是 Windows 測試版，免費且開放原始碼。
 
 ## 適合問幾種想法的問題
 
@@ -128,7 +147,14 @@ API 成員和 CLI 成員可以在同一輪一起回答，API 成員也能當主�
 
 ## 回報問題
 
-請說明 Windows 與 CLI 的版本，以及看到的情況。被隱藏的回覆保存在 `data\hidden`，可能包含草稿或私人備註，分享前請先看過內容。
+可以用中文或英文[開一則 issue](../../issues/new/choose)，說明 Windows 與 CLI 的版本，以及看到的情況。被隱藏的回覆保存在 `data\hidden`，可能包含草稿或私人備註，分享前請先看過內容。
+
+能正常使用的回報一樣有幫助。目前最缺這些結果：
+- Windows 10，以及開發用電腦以外的任何電腦
+- 透過各個 API 服務取得的真實回答，包括 Ollama
+- 英文介面有沒有不自然的說法
+
+回報方式和修改程式的說明見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 從原始碼執行
 
