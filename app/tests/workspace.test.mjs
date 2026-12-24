@@ -1,12 +1,12 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
-import {mkdtempSync,writeFileSync,readFileSync,linkSync,mkdirSync,symlinkSync,rmSync,renameSync} from 'node:fs'
+import {mkdtempSync,realpathSync,writeFileSync,readFileSync,linkSync,mkdirSync,symlinkSync,rmSync,renameSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {workspace} from '../workspace.mjs'
 function fixture(t){
- const dir=mkdtempSync(join(tmpdir(),'human-file-'))
+ const dir=mkdtempSync(join(realpathSync.native(tmpdir()),'human-file-'))
  const db=new DatabaseSync(':memory:')
  t.after(()=>{db.close();rmSync(dir,{force:true,recursive:true})})
  let file=join(dir,'設計文件.md')

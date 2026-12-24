@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
-import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs'
+import {mkdtempSync,realpathSync,readFileSync,writeFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {collaboration} from '../collaboration.mjs'
@@ -9,7 +9,7 @@ import {workspace} from '../workspace.mjs'
 const ids=['codex','claude','agy']
 const reply=(id)=>id==='codex'?'{"replacement":"新版"}':'{"pass":true,"reason":"保留原本格式"}'
 async function setup(t,ask=reply){
- const dir=mkdtempSync(join(tmpdir(),'human-team-'))
+ const dir=mkdtempSync(join(realpathSync.native(tmpdir()),'human-team-'))
  const path=join(dir,'draft.md'),text='隱私內容\r\n原文\r\n不應傳送的尾段'
  writeFileSync(path,text)
  const db=new DatabaseSync(':memory:')
