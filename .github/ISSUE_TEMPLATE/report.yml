@@ -1,43 +1,50 @@
-name: Problem or test result · 問題或測試結果 · 问题或测试结果
-description: Something went wrong, or you tried it on another computer. English or Chinese is fine.
+name: "Bug report · 錯誤回報 · 错误反馈"
+description: "Something broke. · 啟動、介面或協作異常 · 启动、界面或协作异常"
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        This page is public. Leave out passwords, account names and private conversations.
-        這個頁面是公開的，請勿貼上密碼、帳號或私人對話。
-        这个页面是公开的，请勿贴上密码、账号或私人对话。
+        **Public · 公開 · 公开** — English / 繁體中文 / 简体中文
+
+        Omit keys, passwords, account details, private chats and raw logs. Redact screenshots.
+
+        請勿貼出金鑰、密碼、帳號、私人對話或完整日誌。請遮蔽截圖中的個資。
+
+        请勿贴出密钥、密码、账号、私人对话或完整日志。请遮挡截图中的个人信息。
   - type: input
     id: version
     attributes:
-      label: 404Human version · 版本
-      placeholder: 1.12.0 beta
+      label: "404Human version · 版本"
+      placeholder: "e.g. 1.12.0-beta"
     validations:
       required: true
   - type: dropdown
     id: windows
     attributes:
-      label: Windows
-      options: [Windows 11, Windows 10, "Other · 其他"]
+      label: "Windows"
+      options:
+        - "Windows 11"
+        - "Windows 10"
+        - "Other / 其他"
     validations:
       required: true
-  - type: checkboxes
-    id: worked
-    attributes:
-      label: What worked · 哪些正常
-      options:
-        - label: It starts from Start.cmd · 能用 Start.cmd 開啟 · 能用 Start.cmd 打开
-        - label: The first screen finds my CLIs · 首頁能找到我的 CLI · 首页能找到我的 CLI
-        - label: A comparison finishes with a conclusion · 對照能完成並出現結論 · 对照能完成并出现结论
-        - label: It opens again after a restart, with my conversations · 重新開啟後對話仍在 · 重新打开后对话仍在
   - type: input
-    id: cli
+    id: setup
     attributes:
-      label: CLI versions · CLI 版本
-      placeholder: codex --version, claude --version, agy --version
+      label: "Models and versions · 模型與版本 · 模型和版本"
+      placeholder: "Codex, Claude Code, Antigravity, API, Ollama…"
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce · 重現步驟 · 复现步骤"
+      placeholder: "1. …  2. …"
+    validations:
+      required: true
   - type: textarea
     id: details
     attributes:
-      label: What happened, and what you expected · 發生什麼，原本預期什麼 · 发生什么，原本预期什么
+      label: "Expected and actual results · 預期與實際結果 · 预期和实际结果"
+      placeholder: "Include a short redacted error if available. 可附上已遮蔽個資的錯誤訊息。"
     validations:
       required: true
