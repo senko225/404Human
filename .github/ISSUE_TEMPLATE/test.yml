@@ -1,0 +1,52 @@
+name: "Successful test · 測試成功 · 测试成功"
+description: "Share a working setup · 分享成功的環境與操作 · 分享成功的环境和操作"
+labels: ["test-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public · 公開 · 公开** — English / 繁體中文 / 简体中文
+
+        Omit keys, passwords, account details, private chats and raw logs. Redact screenshots.
+
+        請勿貼出金鑰、密碼、帳號、私人對話或完整日誌。請遮蔽截圖中的個資。
+
+        请勿贴出密钥、密码、账号、私人对话或完整日志。请遮挡截图中的个人信息。
+  - type: input
+    id: version
+    attributes:
+      label: "404Human version · 版本"
+      placeholder: "e.g. 1.12.0-beta"
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: "Windows"
+      options:
+        - "Windows 11"
+        - "Windows 10"
+        - "Other / 其他"
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: "Models and versions · 模型與版本 · 模型和版本"
+      placeholder: "Codex, Claude Code, Antigravity, API, Ollama…"
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked · 哪些正常
+      options:
+        - label: It starts from Start.cmd · 能用 Start.cmd 開啟 · 能用 Start.cmd 打开
+        - label: The first screen finds my CLIs · 首頁能找到我的 CLI · 首页能找到我的 CLI
+        - label: A comparison finishes with a conclusion · 對照能完成並出現結論 · 对照能完成并出现结论
+        - label: It opens again after a restart, with my conversations · 重新開啟後對話仍在 · 重新打开后对话仍在
+  - type: textarea
+    id: result
+    attributes:
+      label: "What worked? · 成功完成的操作 · 成功完成的操作说明"
+      placeholder: "Offline demo, API comparison… 離線示範、API 對照等。"
+    validations:
+      required: true
