@@ -45,7 +45,10 @@ jobs:
           $dir = "$env:RUNNER_TEMP/installed"
           $p = Start-Process "dist/404Human-Setup-$version.exe" -ArgumentList '/quiet', "/dir=$dir" -Wait -PassThru
           if ($p.ExitCode) { throw "The installer failed: $($p.ExitCode)" }
-          Start-Process "$dir/404Human.exe" -ArgumentList '--headless' -Wait
+          # Wait for the launcher only. Its Node child must stay up for the status check.
+          $launcher = Start-Process "$dir/404Human.exe" -ArgumentList '--headless' -PassThru -WindowStyle Hidden
+          if (-not $launcher.WaitForExit(60000)) { throw 'Installed launcher timed out' }
+          if ($launcher.ExitCode -ne 0) { throw "Installed launcher failed: $($launcher.ExitCode)" }
           $status = Invoke-RestMethod http://127.0.0.1:40428/status
           if (-not $version.StartsWith($status.version)) { throw "Unexpected version $($status.version)" }
           Start-Process "$dir/Uninstall.exe" -ArgumentList '/quiet' -Wait
