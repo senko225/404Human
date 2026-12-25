@@ -10,7 +10,7 @@
 
 可以沿用已登录的 CLI 账号、API 密钥，或通过 Ollama 加入本地模型。想先看看效果？打开“**离线示范**”就能体验，无需配置模型，也不消耗额度。
 
-**[下载 Windows 版](../../releases)** · [开始使用](#开始使用) · [反馈使用结果](../../issues/new/choose)
+**[下载 Windows 版](../../releases)** · [开始使用](#开始使用) · [反馈与交流](https://github.com/senko225/404Human/issues/new/choose) · [使用问答](https://github.com/senko225/404Human/discussions/categories/q-a)
 
 ![三个模型并排回答同一个问题](docs/compare-zh-Hans.png)
 
@@ -143,6 +143,12 @@ API 成员和 CLI 成员可以在同一轮一起回答，API 成员也能当主�
 隐私说明见 [PRIVACY.zh-Hans.md](PRIVACY.zh-Hans.md)，第三方组件见 [THIRD-PARTY.md](THIRD-PARTY.md)。
 
 ## 反馈问题
+
+**[反馈错误](https://github.com/senko225/404Human/issues/new?template=report.yml) · [模型兼容性](https://github.com/senko225/404Human/issues/new?template=compatibility.yml) · [功能建议](https://github.com/senko225/404Human/issues/new?template=feature.yml) · [反馈测试成功](https://github.com/senko225/404Human/issues/new?template=test.yml)**
+
+[使用问答](https://github.com/senko225/404Human/discussions/categories/q-a) · [GitHub Discussions](https://github.com/senko225/404Human/discussions)
+
+这些页面是公开的。请移除文字和截图中的 API 密钥、账号信息及私人对话。
 
 可以用中文或英文[开一则 issue](../../issues/new/choose)，说明 Windows 与 CLI 的版本，以及看到的情况。被隐藏的回复保存在 `data\hidden`，可能包含草稿或私人备注，分享前请先看过内容。
 
