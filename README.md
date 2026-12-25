@@ -10,7 +10,7 @@
 
 Use your existing CLI accounts, API keys or a local model through Ollama. Try the **Offline demo** without connecting a model or using quota.
 
-**[Download for Windows](../../releases)** · [Get started](#get-started) · [Tell us how it went](../../issues/new/choose)
+**[Download for Windows](../../releases)** · [Get started](#get-started) · [Feedback and support](https://github.com/senko225/404Human/issues/new/choose) · [Ask a question](https://github.com/senko225/404Human/discussions/categories/q-a)
 
 ![Three models answering the same question side by side](docs/compare-en.png)
 
@@ -143,6 +143,12 @@ Each service has its own terms about other programs calling its CLI, and they ma
 See [PRIVACY.md](PRIVACY.md) for privacy and [THIRD-PARTY.md](THIRD-PARTY.md) for third-party components.
 
 ## Reporting a problem
+
+**[Report a bug](https://github.com/senko225/404Human/issues/new?template=report.yml) · [Model compatibility](https://github.com/senko225/404Human/issues/new?template=compatibility.yml) · [Suggest a feature](https://github.com/senko225/404Human/issues/new?template=feature.yml) · [Share a successful test](https://github.com/senko225/404Human/issues/new?template=test.yml)**
+
+[Ask a question](https://github.com/senko225/404Human/discussions/categories/q-a) · [GitHub Discussions](https://github.com/senko225/404Human/discussions)
+
+These pages are public. Remove API keys, account details and private conversations from text and screenshots.
 
 Open an [issue](../../issues/new/choose) in English or Chinese. Say which Windows version and CLI versions you use and what you saw. Hidden replies are kept in `data\hidden` and may contain drafts or private notes, so read them before sharing anything.
 
