@@ -372,6 +372,13 @@ article .name{overflow-wrap:anywhere}
 .healthRow.ready{opacity:.75}
 .healthRow code{display:block;width:fit-content;max-width:100%;margin:4px 0;padding:3px 8px;border-radius:6px;background:#111214;overflow-wrap:anywhere;user-select:all}
 .healthRow a{color:var(--lime);font-size:13px}
+.healthDo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}
+.healthDo button,.hero .healthDo button{display:inline-block;width:auto;padding:6px 14px;border:1px solid #4a4e55;border-radius:10px;font-size:14px}
+.healthDo button:disabled{opacity:.55;cursor:default}
+#cliList small{display:block}
+#closeStops{flex:none}
+[data-a=shutdown]{margin-top:14px}
+#cliList .healthList{grid-template-columns:1fr}
 .hero #healthAgain{display:inline-block;width:auto;margin-top:10px;padding:7px 14px;border:1px solid #4a4e55;border-radius:10px;font-size:14px}
 
 #lensToggle{border-style:dashed}

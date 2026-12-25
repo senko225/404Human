@@ -108,8 +108,6 @@ const english=Object.fromEntries(String.raw`
 已暫停派工，等待繼續…	Paused. Waiting to resume…
 正在等待模型回覆…	Waiting for the model…
 待派工：	Up next: 
-開啟 Codex 並選擇以 ChatGPT 登入。	Open Codex and choose to sign in with ChatGPT.
-執行後依瀏覽器提示登入。	Run it, then sign in through your browser.
 可以使用	Ready
 需要登入	Sign-in needed
 尚未安裝	Not installed
@@ -119,7 +117,16 @@ const english=Object.fromEntries(String.raw`
 個模型可用，可以直接開始。	models are ready. You can start now.
 目前只有 1 個模型可用，對照至少需要 2 個。	Only 1 model is ready. Compare needs at least 2.
 先準備好至少 2 個模型。	Get at least 2 models ready first.
-依官方說明安裝，或在終端機執行上方指令，再完成登入。404Human 不會讀取或保存你的帳號與密碼。剛安裝的 CLI 需要重新啟動 404Human 才找得到。	Follow the official guide or run the command above in a terminal, then sign in. 404Human never reads or stores your account or password. Restart 404Human after installing a CLI so it can be found.
+按「安裝」會開啟視窗，用 Windows 內建的 winget 下載官方套件。按「登入」會開啟該 CLI 自己的登入流程。404Human 不會讀取或保存你的帳號與密碼。	Install opens a window that downloads the official package with winget, which comes with Windows. Sign in opens the CLI’s own sign-in. 404Human never reads or stores your account or password.
+安裝	Install
+登入	Sign in
+安裝視窗已開啟，完成後會自動重新檢查。	The install window is open. This is checked again when it finishes.
+登入視窗已開啟，完成後會自動重新檢查。	The sign-in window is open. This is checked again when it finishes.
+這台電腦沒有 winget，請改用官方說明安裝。	This computer does not have winget. Please follow the official guide instead.
+還沒有找到這個 CLI，請先安裝。	This CLI was not found. Install it first.
+這個 CLI 的視窗已經開啟，請先完成或關閉它。	A window for this CLI is already open. Finish or close it first.
+關閉所有視窗後，一起停止本機服務	Stop the service when all windows are closed
+進行中的討論會先完成。取消勾選，服務就會留在背景。	A round in progress finishes first. Clear this to keep the service running in the background.
 重新檢查	Check again
 檢查中…	Checking…
 回覆	Reply
@@ -185,7 +192,7 @@ const english=Object.fromEntries(String.raw`
 按 Enter 發送，Shift + Enter 換行。停止會終止當前的 CLI，已送出的請求仍可能計入額度。	Press Enter to send, Shift + Enter for a new line. Stop ends the running CLIs, but requests already sent may still count towards your quota.
 模型可能出錯，重要資訊請自行查證。對話存在這台電腦，提問內容會送到參與的 CLI 所屬服務。	Models can be wrong, so check anything important. Conversations are stored on this computer, and what you ask is sent to the services behind the CLIs taking part.
 本機服務	Local service
-關閉視窗後服務仍會運作。要備份或還原，先停止本機服務，再開啟「404Human 資料管理」。	The service keeps running after you close the window. To back up or restore, stop the service first, then open Manage.cmd.
+要備份或還原，先停止本機服務，再開啟「404Human 資料管理」。	To back up or restore, stop the service first, then open Manage.cmd.
 有	~
 份被隱藏的回覆保留在這台電腦，供查明原因，可能包含草稿或私人備註。位置：程式資料夾的 data\hidden	hidden reply file(s) are kept on this computer to help find the cause. They may contain drafts or private notes. Location: data\hidden in the program folder
 刪除被隱藏的回覆	Delete hidden replies

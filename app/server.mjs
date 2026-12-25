@@ -1,5 +1,6 @@
 import {dispatchMembers} from './dispatch.mjs'
 import {health} from './health.mjs'
+import {openSetup} from './setup.mjs'
 import {changeIdea} from './ideas.mjs'
 import {hiddenStore} from './hidden.mjs'
 import {takeQuotes,withoutQuotes} from './quotes.mjs'
@@ -103,9 +104,34 @@ function entries(){
 const sourceOf=r=>state.projects.find(p=>p.rooms.includes(r)).name+' / '+r.name
 const clients=new Set(), installed=detect()
 let active=null
+// CLIs with an install or sign-in window open.
+const setups=new Map()
+async function checkInstalled(fresh){
+ const found=await health(fresh)
+ for(const id of ids)installed[id]=found[id]!=='missing'
+ return found
+}
+function startSetup(id,step){
+ check(!setups.has(id),'這個 CLI 的視窗已經開啟，請先完成或關閉它。')
+ const closed=openSetup(id,step,state.lang)
+ setups.set(id,step);broadcast()
+ closed.then(()=>checkInstalled(true)).catch(()=>{}).finally(()=>{setups.delete(id);broadcast()})
+}
+// After the last window closes the service stops too, unless the user chose to keep it. A reload comes back within the wait.
+if(state.onClose!=='stay')state.onClose='stop'
+let leaving=null
+function windowLeft(){
+ clearTimeout(leaving)
+ leaving=setTimeout(()=>{
+  leaving=null
+  if(clients.size||state.onClose==='stay')return
+  if(active||review.status()||setups.size)return windowLeft()
+  stop(true);broadcast();process.exit()
+ },8000)
+}
 const rooms=()=>state.projects.flatMap(p=>p.rooms)
 for(const r of rooms())initialize(r)
-function snapshot(){return JSON.stringify({...state,apis:state.apis.map(c=>({...c,ready:usable(c,keys),keyed:keys.has(c)})),archivedProjects:(state.archivedProjects||[]).map(p=>({id:p.rooms[0].id,name:p.name,count:p.rooms.length})),review:review.status()&&{...review.status(),room:reviewRoom.id},notes:entries(),pending:capture.pending(),installed:{...installed,...Object.fromEntries(state.apis.map(c=>[c.id,usable(c,keys)]))},hiddenCount:hidden.count(),active:publicActivity(active)})}
+function snapshot(){return JSON.stringify({...state,apis:state.apis.map(c=>({...c,ready:usable(c,keys),keyed:keys.has(c)})),archivedProjects:(state.archivedProjects||[]).map(p=>({id:p.rooms[0].id,name:p.name,count:p.rooms.length})),review:review.status()&&{...review.status(),room:reviewRoom.id},notes:entries(),pending:capture.pending(),installed:{...installed,...Object.fromEntries(state.apis.map(c=>[c.id,usable(c,keys)]))},hiddenCount:hidden.count(),active:publicActivity(active),setups:Object.fromEntries(setups)})}
 function broadcast(){
  save.run(JSON.stringify(state))
  const packet='data: '+snapshot()+'\n\n'
@@ -545,7 +571,8 @@ const server=http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff')
  try{
  check(req.headers.host===host&&(!req.headers.origin||req.headers.origin===url)&&(!req.headers['sec-fetch-site']||['none','same-origin'].includes(req.headers['sec-fetch-site'])),'拒絕跨站連線')
- if(req.method==='GET'&&req.url==='/status')return res.end(JSON.stringify({app:'404Human',version:'1.12.0',busy:!!active||!!review.status()}))
+ if(leaving)windowLeft()
+ if(req.method==='GET'&&req.url==='/status')return res.end(JSON.stringify({app:'404Human',version:'1.13.0',busy:!!active||!!review.status()}))
  if(req.method==='GET'&&Object.hasOwn(files,req.url)){
  const [file,type]=files[req.url];res.setHeader('Content-Type',type+'; charset=utf-8');
  const body=readFileSync(join(root,'public',file))
@@ -561,9 +588,13 @@ const server=http.createServer(async(req,res)=>{
  const b=JSON.parse(data)
  if(b.action!=='send')check(data.length<(b.action==='file'?1600000:20000))
  if(b.action==='health'){
-  const found=await health(b.refresh===true)
-  for(const id of ids)installed[id]=found[id]!=='missing'
-  return res.end(JSON.stringify(found))
+  return res.end(JSON.stringify(await checkInstalled(b.refresh===true)))
+ }
+ if(b.action==='setupCli'){startSetup(b.provider,b.step);return res.end('ok')}
+ if(b.action==='leaving'){windowLeft();return res.end('ok')}
+ if(b.action==='setClose'){
+  check(['stop','stay'].includes(b.value),'無效的操作')
+  state.onClose=b.value;broadcast();return res.end('ok')
  }
  if(b.action==='catalog')return res.end(JSON.stringify(await modelList(b.provider,b.refresh===true)))
  if(b.action==='setModel'||b.action==='setModels'){

@@ -335,25 +335,43 @@ function layBeside(){
 }
 // First-run check. Shown on an empty conversation only while something needs attention.
 const setup={
- codex:['','',T('開啟 Codex 並選擇以 ChatGPT 登入。'),'https://learn.chatgpt.com/docs/codex/cli'],
- claude:['winget install Anthropic.ClaudeCode','claude',T('執行後依瀏覽器提示登入。'),'https://code.claude.com/docs/en/setup'],
- agy:['','agy login','','https://antigravity.google/docs/cli/install/']
+ codex:'https://learn.chatgpt.com/docs/codex/cli',
+ claude:'https://code.claude.com/docs/en/setup',
+ agy:'https://antigravity.google/docs/cli/install/'
 }
 const healthText={ready:T('可以使用'),login:T('需要登入'),missing:T('尚未安裝'),unknown:T('無法確認登入狀態')}
 let healthNow=null,healthBusy=false
 function healthList(){
  return '<div class="healthList">'+members.map(id=>{
-  const s=healthNow[id],[install,login,note,docs]=setup[id],command=s==='missing'?install:s==='login'?login:''
-  return '<div class="healthRow '+s+'">'+avatar(id)+'<div><b>'+defaultNames[id]+'</b><small>'+healthText[s]+'</small>'+(command?'<code>'+h(command)+'</code>':'')+(s==='login'&&note?'<small>'+note+'</small>':'')+(s==='ready'?'':'<a href="'+docs+T('" target="_blank" rel="noreferrer">官方說明</a>'))+'</div></div>'
+  const s=healthNow[id],open=state.setups?.[id],step=s==='missing'?'install':'login'
+  return '<div class="healthRow '+s+'">'+avatar(id)+'<div><b>'+defaultNames[id]+'</b><small>'+healthText[s]+'</small>'+(open?'<small role="status">'+(open==='install'?T('安裝視窗已開啟，完成後會自動重新檢查。'):T('登入視窗已開啟，完成後會自動重新檢查。'))+'</small>':'')+(s==='ready'?'':'<div class="healthDo"><button type="button" data-setup="'+id+'" data-step="'+step+'" '+(open?'disabled':'')+' aria-label="'+(step==='install'?T('安裝'):T('登入'))+' '+defaultNames[id]+'">'+(step==='install'?T('安裝'):T('登入'))+'</button><a href="'+setup[id]+T('" target="_blank" rel="noreferrer">官方說明</a>')+'</div>')+'</div></div>'
  }).join('')+'</div>'
 }
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-setup]')
+ if(!b)return
+ b.disabled=true
+ if(await cmd('setupCli',{provider:b.dataset.setup,step:b.dataset.step})===undefined)b.disabled=false
+})
+// The list is drawn on an empty conversation and in the CLI and API window.
+let setupsSeen='{}'
+function setupsChanged(){
+ const now=JSON.stringify(state.setups||{}),before=setupsSeen
+ if(now===before)return
+ setupsSeen=now
+ if(healthNow)drawHealth()
+ // A window closed: the server has already checked again.
+ if(Object.keys(JSON.parse(before)).some(id=>!state.setups?.[id]))checkHealth()
+}
 function drawHealth(){
+ const list=el('cliList')
+ if(list&&healthNow)list.innerHTML=healthList()+(members.every(id=>healthNow[id]==='ready')?'':T('<small>按「安裝」會開啟視窗，用 Windows 內建的 winget 下載官方套件。按「登入」會開啟該 CLI 自己的登入流程。404Human 不會讀取或保存你的帳號與密碼。</small>'))
  const box=el('health')
  if(!box)return
  const ready=healthNow?(state.use==='api'?0:members.filter(id=>healthNow[id]==='ready').length)+(state.use==='cli'?0:apiReady().length):3
  box.hidden=!healthNow||ready>=3
  if(box.hidden)return
- box.innerHTML='<b>'+(ready>=2?T('已有 ')+ready+T(' 個模型可用，可以直接開始。'):ready?T('目前只有 1 個模型可用，對照至少需要 2 個。'):T('先準備好至少 2 個模型。'))+'</b>'+healthList()+T('<small>依官方說明安裝，或在終端機執行上方指令，再完成登入。404Human 不會讀取或保存你的帳號與密碼。剛安裝的 CLI 需要重新啟動 404Human 才找得到。</small><button type="button" id="healthAgain">重新檢查</button>')+btn('newApi','plus',T('改用 API'))
+ box.innerHTML='<b>'+(ready>=2?T('已有 ')+ready+T(' 個模型可用，可以直接開始。'):ready?T('目前只有 1 個模型可用，對照至少需要 2 個。'):T('先準備好至少 2 個模型。'))+'</b>'+healthList()+T('<small>按「安裝」會開啟視窗，用 Windows 內建的 winget 下載官方套件。按「登入」會開啟該 CLI 自己的登入流程。404Human 不會讀取或保存你的帳號與密碼。</small><button type="button" id="healthAgain">重新檢查</button>')+btn('newApi','plus',T('改用 API'))
  el('healthAgain').onclick=()=>checkHealth(true)
 }
 async function checkHealth(refresh=false){
@@ -478,7 +496,7 @@ const actions={
  demo:()=>{const p=sendParallel(room);return cmd('send',{mode:'demo',collab:getCollab(room),...(p!==undefined?{parallel:p}:{})})},toggle:()=>config({on:!r.on}),pause:()=>cmd('pause'),stop:()=>cmd('stop'),
  at(){modal(T('指名發言'),[...(r.on?['boss']:[]),...usablePlayers()].map(x=>btn('mention:'+x,'at-sign',names[x])).join('<br>'))},
  mention:x=>insert('@'+names[x]+' '),idea:()=>insert(T('如何縮短 Blender 渲染時間，同時保留畫質？')),
- help(){modal(T('404Human  ·  1.12.0 測試版'),T('<p><b>對照</b>：每位成員同時各自作答，彼此看不到，最後整理共同看法、分歧、只有一人想到的重點，以及可能都漏掉的地方。</p><p><b>結論裡的「⋯」</b>：查看成員的原話、追問這一點，或收藏。追問時成員會各自表態，並說明什麼會讓他們改變看法。</p><p><b>不同視角</b>：讓成員分別以反對者、新手、務實的人作答，每輪輪換。</p><p><b>其他模式</b>：快速回答由一位成員處理；研究和創意會由主管分工；自由討論可互相回應。對照與研究可開啟聯網查證。每輪最多 6 次呼叫。</p><p>用 @ 指定成員。只指定一位時，由他直接回答。</p><p>按 Enter 發送，Shift + Enter 換行。停止會終止當前的 CLI，已送出的請求仍可能計入額度。</p><p>模型可能出錯，重要資訊請自行查證。對話存在這台電腦，提問內容會送到參與的 CLI 所屬服務。</p><p>本機服務 ')+h(location.origin)+T('<br>關閉視窗後服務仍會運作。要備份或還原，先停止本機服務，再開啟「404Human 資料管理」。</p>')+(state.hiddenCount?T('<p>有 ')+state.hiddenCount+T(' 份被隱藏的回覆保留在這台電腦，供查明原因，可能包含草稿或私人備註。位置：程式資料夾的 data\\hidden</p>')+btn('clearHidden','x',T('刪除被隱藏的回覆'),'outline')+' ':'')+btn('shutdown','square',T('停止本機服務'),'outline'))},
+ help(){modal(T('404Human  ·  1.13.0 測試版'),T('<p><b>對照</b>：每位成員同時各自作答，彼此看不到，最後整理共同看法、分歧、只有一人想到的重點，以及可能都漏掉的地方。</p><p><b>結論裡的「⋯」</b>：查看成員的原話、追問這一點，或收藏。追問時成員會各自表態，並說明什麼會讓他們改變看法。</p><p><b>不同視角</b>：讓成員分別以反對者、新手、務實的人作答，每輪輪換。</p><p><b>其他模式</b>：快速回答由一位成員處理；研究和創意會由主管分工；自由討論可互相回應。對照與研究可開啟聯網查證。每輪最多 6 次呼叫。</p><p>用 @ 指定成員。只指定一位時，由他直接回答。</p><p>按 Enter 發送，Shift + Enter 換行。停止會終止當前的 CLI，已送出的請求仍可能計入額度。</p><p>模型可能出錯，重要資訊請自行查證。對話存在這台電腦，提問內容會送到參與的 CLI 所屬服務。</p><p>本機服務 ')+h(location.origin)+T('<br>要備份或還原，先停止本機服務，再開啟「404Human 資料管理」。</p>')+'<label class="apiCheck"><input id="closeStops" type="checkbox" '+(state.onClose==='stay'?'':'checked')+'> '+T('關閉所有視窗後，一起停止本機服務')+'</label>'+T('<small>進行中的討論會先完成。取消勾選，服務就會留在背景。</small>')+(state.hiddenCount?T('<p>有 ')+state.hiddenCount+T(' 份被隱藏的回覆保留在這台電腦，供查明原因，可能包含草稿或私人備註。位置：程式資料夾的 data\\hidden</p>')+btn('clearHidden','x',T('刪除被隱藏的回覆'),'outline')+' ':'')+btn('shutdown','square',T('停止本機服務'),'outline'));el('closeStops').onchange=async e=>{const box=e.target;if(await cmd('setClose',{value:box.checked?'stop':'stay'})===undefined)box.checked=!box.checked}},
  clearHidden:async()=>{if(await cmd('clearHidden')){$('dialog').close();toast(T('已刪除。'))}},
  shutdown:()=>modal(T('停止本機服務？'),T('<p>所有視窗都會中斷連線，紀錄仍會保存。</p>'),T('確認停止'),async()=>{if(await cmd('shutdown'))connectionStatus(T('服務已停止。請先重新啟動 404Human，再按重新連線。'),true)}),
  close(){}
@@ -591,6 +609,8 @@ function connectionStatus(message,stopped=false){
   retryTimer=setTimeout(connect,delay)
  }
 }
+// Lets the service know that this window is going away. A reload connects again in time.
+addEventListener('pagehide',()=>{fetch('/command',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:'{"action":"leaving"}'}).catch(()=>{})})
 function connect(){
  clearTimeout(retryTimer);clearTimeout(connectTimer)
  stream?.close()
@@ -626,6 +646,7 @@ function connect(){
   if(restored){view=null;stamp=''}
   if(next.lang!==lang&&(switching||!unsavedWork()))return switchPage()
   connected=true;attempts=0;state=next
+  setupsChanged()
   openPendingBranch()
   document.body.classList.remove('initializing')
   el('input').disabled=false;el('navToggle').disabled=false

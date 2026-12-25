@@ -42,9 +42,9 @@ In **Compare**, members answer independently before the Lead sees their replies.
 
 ### 1. Set up at least two models
 
-404Human contains no models. The simplest way is to install and sign in to at least two of these CLIs first. If you have an API key, or run Ollama on your computer, that can stand in for a CLI: see [Adding a model through an API](#adding-a-model-through-an-api).
+404Human contains no models. The simplest way is to use at least two of these CLIs. Step 2 below can install them and open their sign-in for you, so you can also start there. If you have an API key, or run Ollama on your computer, that can stand in for a CLI: see [Adding a model through an API](#adding-a-model-through-an-api).
 
-| CLI | Install | Sign in |
+| CLI | Install it yourself | Sign in yourself |
 |---|---|---|
 | Codex | [Official guide](https://learn.chatgpt.com/docs/codex/cli) | Run `codex` in a terminal and choose to sign in with ChatGPT |
 | Claude Code | [Official guide](https://code.claude.com/docs/en/setup) | Run `claude` in a terminal and follow the browser |
@@ -54,10 +54,13 @@ Access and usage limits depend on your account and plan with each service.
 
 ### 2. Download and open
 
-1. Download `404Human-…-beta.zip` from [Releases](../../releases), not "Source code".
-2. Extract the whole folder somewhere you can write to, such as Documents. Do not run it from inside the zip.
-3. Double-click `Start.cmd`. Node.js is included.
-4. The first screen checks the three CLIs and shows which still need installing or signing in. Restart 404Human to find a CLI you have just installed.
+**Installer**: download `404Human-Setup-…-beta.exe` from [Releases](../../releases) and open it. It installs for your Windows account only, needs no administrator rights, and adds a Start menu entry and, if you like, a desktop shortcut.
+
+**Portable**: download `404Human-…-beta.zip` instead, not "Source code". Extract the whole folder somewhere you can write to, such as Documents, and double-click `Start.cmd`.
+
+Node.js is included in both.
+
+The first screen checks the three CLIs. Choose "Install" or "Sign in" next to one that is not ready: a window opens, and the check runs again when it closes. Installing uses the official package through winget, which comes with Windows. Signing in happens in the CLI's own window and your browser. You can find the same buttons later under "CLI and API" on the left.
 
 No CLI ready yet? Choose "Offline demo" at the bottom right of the message box to look around.
 
@@ -136,9 +139,10 @@ Each service has its own terms about other programs calling its CLI, and they ma
 
 ## Stop, back up and remove
 
-- Stop the local service from "?" at the top right. Closing the window alone leaves it running.
-- After stopping it, open `Manage.cmd` to back up, restore or import data from an older version.
-- To remove it, stop the service and delete the folder. Conversations are in its `data` folder and cannot be recovered once deleted.
+- The service stops by itself a few seconds after you close the last window; a round in progress finishes first. To keep it running in the background, open "?" at the top right and clear the option there. You can also stop it from the same place.
+- After stopping it, open `Manage.cmd`, or "404Human Data" in the Start menu, to back up, restore or import data. To move from the portable version to the installed one, back up in the old one and restore in the new one.
+- To remove the installed version, use Installed apps in Windows Settings. It asks whether to keep your conversations. To remove the portable version, stop the service and delete the folder.
+- Conversations are in the `data` folder inside the program folder and cannot be recovered once deleted. To upgrade the installed version, run the new installer; your data is kept.
 
 See [PRIVACY.md](PRIVACY.md) for privacy and [THIRD-PARTY.md](THIRD-PARTY.md) for third-party components.
 
@@ -173,7 +177,7 @@ It opens by itself. If it does not, go to `http://127.0.0.1:40428`. To run the t
 npm test
 ```
 
-`scripts/package.mjs` builds the launcher and the portable zip on Windows. The interface text is written in Traditional Chinese in the code; `app/public/en.js` holds the English and `app/public/hans.js` converts to Simplified.
+`scripts/package.mjs` builds the launcher, the portable zip and the installer on Windows. The interface text is written in Traditional Chinese in the code; `app/public/en.js` holds the English and `app/public/hans.js` converts to Simplified.
 
 ## Roadmap
 

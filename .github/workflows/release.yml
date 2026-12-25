@@ -36,8 +36,23 @@ jobs:
             throw 'The packaged program did not start'
           }
           "Started after $i tries, version $($status.version)"
+      - name: Install, start and remove with the installer
+        shell: pwsh
+        run: |
+          Invoke-RestMethod http://127.0.0.1:40428/command -Method Post -ContentType 'application/json' -Headers @{Origin='http://127.0.0.1:40428'} -Body '{"action":"shutdown"}'
+          Start-Sleep 2
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $dir = "$env:RUNNER_TEMP/installed"
+          $p = Start-Process "dist/404Human-Setup-$version.exe" -ArgumentList '/quiet', "/dir=$dir" -Wait -PassThru
+          if ($p.ExitCode) { throw "The installer failed: $($p.ExitCode)" }
+          Start-Process "$dir/404Human.exe" -ArgumentList '--headless' -Wait
+          $status = Invoke-RestMethod http://127.0.0.1:40428/status
+          if (-not $version.StartsWith($status.version)) { throw "Unexpected version $($status.version)" }
+          Start-Process "$dir/Uninstall.exe" -ArgumentList '/quiet' -Wait
+          foreach ($i in 1..30) { if (-not (Test-Path "$dir/404Human.exe")) { break }; Start-Sleep 1 }
+          if ((Get-ChildItem $dir).Name -ne 'data') { Get-ChildItem $dir; throw 'Uninstalling should leave only the data folder' }
       - name: Publish
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 --verify-tag --prerelease --title "404Human ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.exe dist/*.sha256 --verify-tag --prerelease --title "404Human ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md

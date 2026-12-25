@@ -9,6 +9,7 @@
 - When a reply is hidden because its format was wrong, up to 5 originals are kept in `data\hidden` to help find the cause. They may contain model drafts or private notes. The program never uploads them, and you can delete them from "?" at the top right. Read them before you report a problem.
 - API keys are kept in `data\keys.json`, encrypted for your Windows account. They are not in backups, and are never shown again or sent anywhere except the address you entered. Other programs running under your Windows account could still decrypt them. Removing a connection deletes its key.
 - The local service only accepts connections from this computer.
+- The "Install" button runs winget, which downloads the official package from its publisher. The "Sign in" button opens the CLI's own sign-in. 404Human does not see what you enter there.
 
 **Leaves your computer**
 - For API members, 404Human sends the same content directly to the address you entered, with your key. Images are sent only if you marked the model as able to see them.

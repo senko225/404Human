@@ -16,13 +16,24 @@ export function npmProgram(id,base=join(process.env.APPDATA||'','npm','node_modu
   return found&&join(base,pack,found)
  }catch{}
 }
+// winget adds its folder to PATH only for programs started later, and may keep the name of the downloaded file.
+export function wingetProgram(id,base=join(process.env.LOCALAPPDATA||'','Microsoft','WinGet','Packages')){
+ const pack={codex:'OpenAI.Codex_',claude:'Anthropic.ClaudeCode_',agy:'Google.AntigravityCLI_'}[id]
+ const own=new RegExp('^'+id+'(-(x86_64|aarch64)-pc-windows-msvc)?\\.exe$','i')
+ try{
+  for(const folder of readdirSync(base).filter(n=>pack&&n.startsWith(pack))){
+   const found=readdirSync(join(base,folder)).find(n=>own.test(n))
+   if(found)return join(base,folder,found)
+  }
+ }catch{}
+}
 export function locate(id){
  const file=id+'.exe'
  const candidates=process.env.PATH.split(';').filter(p=>/^[a-z]:\\/i.test(p)).map(p=>join(p.replaceAll('"',''),file))
  candidates.push(join(homedir(),'AppData','Local','agy','bin',file),join(homedir(),'.local','bin',file))
  if(id==='codex'&&process.execPath.includes('OpenAI.Codex')) candidates.push(join(dirname(process.execPath),file))
  const found=candidates.find(existsSync)
- const packed=!found&&npmProgram(id)
+ const packed=!found&&(wingetProgram(id)||npmProgram(id))
  if(found||packed||id!=='codex')return found||packed||undefined
  const folder=spawnSync('powershell.exe',['-NoProfile','-Command','(Get-AppxPackage OpenAI.Codex | Select-Object -First 1).InstallLocation'],{encoding:'utf8',windowsHide:true,timeout:8000}).stdout?.trim()
  if(folder){
