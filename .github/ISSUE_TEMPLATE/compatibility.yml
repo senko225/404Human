@@ -1,0 +1,57 @@
+name: "Model compatibility · 模型相容性 · 模型兼容性"
+description: "Connection, detection or model issues · 連線與模型偵測 · 连接与模型识别"
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public · 公開 · 公开** — English / 繁體中文 / 简体中文
+
+        Omit keys, passwords, account details, private chats and raw logs. Redact screenshots.
+
+        請勿貼出金鑰、密碼、帳號、私人對話或完整日誌。請遮蔽截圖中的個資。
+
+        请勿贴出密钥、密码、账号、私人对话或完整日志。请遮挡截图中的个人信息。
+  - type: input
+    id: version
+    attributes:
+      label: "404Human version · 版本"
+      placeholder: "e.g. 1.12.0-beta"
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: "Windows"
+      options:
+        - "Windows 11"
+        - "Windows 10"
+        - "Other / 其他"
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: "Connection · 連線類型 · 连接类型"
+      options:
+        - "Codex CLI"
+        - "Claude Code CLI"
+        - "Antigravity CLI"
+        - "OpenAI-compatible API"
+        - "Anthropic-compatible API"
+        - "Ollama"
+        - "Other / 其他"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: "Model ID or CLI version · 模型名稱或 CLI 版本 · 模型名称或 CLI 版本"
+      placeholder: "e.g. codex --version"
+  - type: textarea
+    id: symptom
+    attributes:
+      label: "Where did it fail? · 在哪一步失敗？ · 在哪一步失败？"
+      placeholder: "Detection, sign-in, model list or reply? 偵測、登入、模型清單或回覆？"
+    validations:
+      required: true
