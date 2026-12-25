@@ -4,9 +4,11 @@
 
 [![Latest release](https://img.shields.io/github/v/release/senko225/404Human?include_prereleases&label=release)](../../releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2064--bit-lightgrey.svg)](#requirements-and-safety) [![Tests](https://github.com/senko225/404Human/actions/workflows/test.yml/badge.svg?branch=main)](../../actions/workflows/test.yml)
 
-**One question, several minds.** Ask Codex, Claude Code and Antigravity the same thing at the same time, then see where they agree, where they differ, and what only one of them noticed.
+**AI competes. AI collaborates. Humans decide.**
 
-Talking to a single model tends to keep you on one track. 404Human helps you find the angle you missed. It suits brainstorming, checking a decision before you make it, and comparing how models think.
+404Human brings Codex, Claude Code, Antigravity and API models into one open-source workspace for Windows. Let models compete with independent proposals, challenge each other’s assumptions or divide up a review. You choose who takes part and which ideas to keep.
+
+Use your existing CLI accounts, API keys or a local model through Ollama. Try the **Offline demo** without connecting a model or using quota.
 
 **[Download for Windows](../../releases)** · [Get started](#get-started) · [Tell us how it went](../../issues/new/choose)
 
@@ -18,28 +20,23 @@ Below the answers, the Lead sums up what they share, where they differ, what onl
 
 *Both pictures show the same real round with the three CLIs, not a mock-up.*
 
-## What it does
+## How the team works
 
-- **Separate answers first.** In Compare, members answer at the same time and do not see each other's reply in that round, so one answer does not steer the rest.
-- **A summary you can check.** "⋯" next to a point shows the members' own words. A quote is marked as checked only if it really appears in that answer.
-- **A way to dig deeper.** Ask the same members about one point, or have them answer as a sceptic, a newcomer and a pragmatist.
-- **Your own accounts.** It uses the command line tools (CLIs) you have already installed and signed in to, models added through an API, or both in one round. 404Human itself has no account.
-- **Kept on your computer.** Conversations are stored in the program's own folder. Your questions are sent to the model services you choose; see [PRIVACY.md](PRIVACY.md).
-- **Three languages.** English, Traditional Chinese and Simplified Chinese.
+Imagine you have one weekend to ship a beta. Should you build a new feature or fix the setup flow? Try the same decision in three modes.
 
-You could open three chat windows instead. 404Human saves the copying, keeps the first answers independent and helps you trace a conclusion back to them. For a quick fact, one model is enough.
+| Goal | Mode | Try asking |
+| --- | --- | --- |
+| Compare competing plans | **Compare** | “Pick one change we can ship in two days. How would we know it worked?” |
+| Challenge an assumption | **Discussion** | “Which assumption in the leading proposal is weakest? Ask its author how to test it.” |
+| Split the work | **Research** | “Have one member estimate effort, another look for risks and a third propose a user test.” |
 
-This is a beta for Windows, free and open source.
+In **Compare**, members answer independently before the Lead sees their replies. Choose **⋯** beside a conclusion to inspect the original wording or ask what would change each member’s mind. In **Discussion**, members can respond to earlier replies and mention each other. In **Research** and **Creative**, the Lead can assign different parts of the question to different members.
 
-## Questions worth asking several minds
+**Review a specific edit.** Select a passage in a project file. One member proposes a replacement and one or two others review it. If it passes, inspect the changes and decide whether to apply them. Use the task board to track work and record what you verified. Save useful ideas and keep role notes for later conversations.
 
-404Human is at its best when there is no single right answer. Try things like:
+**Plan your usage.** A three-member comparison usually takes four calls, including the Lead’s summary. For a small question, try Quick answer. See [Modes](#modes) for call counts. Actual usage and fees depend on the provider and the length of each exchange.
 
-- "I'm choosing between a job offer with higher pay and one with better work-life balance. What should I weigh, and what might I be missing?"
-- "Review this plan and tell me where it is most likely to fail."
-- "Explain this topic three ways, then point out where the explanations disagree."
-
-The interesting part is rarely the average answer. It is the point only one model raised, and the assumption all of them shared.
+404Human is free, with no separate account. Conversations stay in the app folder. Your chosen model services receive the prompts you send. See [Privacy](PRIVACY.md).
 
 ## Get started
 
@@ -114,7 +111,7 @@ Good to know:
 
 ## After a comparison
 
-- **See the words behind a point**: choose "⋯" next to any point. The summary quotes its sources, and the program shows a quote as checked only if it really appears in that member's answer. Without a quote it falls back to text matching, which may miss or be inexact. A checked quote proves the member said it, not that it proves the point.
+- **See the words behind a point.** Choose “⋯” to inspect the original replies. A checked quote indicates a text match. Matching can ignore punctuation, so double-check numbers, signs and context before relying on a conclusion. When a direct match is unavailable, the app may suggest a similar passage.
 - **Ask about this**: the same members each take a position on that one point and say what would change their mind. It fills the message box first and uses quota only when you send.
 - **Viewpoints**: members answer as a sceptic, a newcomer and a pragmatist, rotated each round. Useful when you suspect they all think alike.
 - **Saved ideas**: choose "Save" on any reply, or select part of it first. Add your own thoughts, search across conversations, and export as Markdown.
@@ -171,6 +168,10 @@ npm test
 ```
 
 `scripts/package.mjs` builds the launcher and the portable zip on Windows. The interface text is written in Traditional Chinese in the code; `app/public/en.js` holds the English and `app/public/hans.js` converts to Simplified.
+
+## Roadmap
+
+We’re exploring structured debates with rebuttals, routing tasks by model capabilities and available budget, and handing work between tools with permission checks and automated tests. These are future directions beyond the current beta.
 
 ## How it was made
 
