@@ -18,8 +18,10 @@
 - Audio from voice input may be sent by the browser to a recognition service. 404Human does not store recordings.
 
 **Limits on tools**
-- Members cannot read or write your files or run commands. This is enforced with CLI options, so the actual effect still depends on each CLI.
+- In chat, members cannot read or write your files or run commands. This is enforced with CLI options, so the actual effect still depends on each CLI.
 - Antigravity has no option to turn off its built-in search. When "Check the web" is off, it is only told in text not to use it.
 - "Project files" handles only files you choose yourself, and shows the difference before writing.
+- "Development tasks" is separate and only starts when you choose a project. The member making changes works in a copy under `data\dev` and may read everything in it; what it reads goes to its service. The reviewer is sent the difference and the test output. Your project is changed only when you press "Apply to project".
+- Tests, and commands run by Codex or Antigravity, run in the isolation of Codex or Antigravity, which blocked outside files and the network when tested. Copies stay until you delete the task.
 
 Do not type passwords, keys, identity numbers or anything that must not be shared into a conversation.

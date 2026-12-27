@@ -79,6 +79,23 @@ You need 64-bit Windows. Microsoft Edge is recommended. So far this has been tes
 
 The program is not digitally signed, so Windows may show "Windows protected your PC". Make sure the file comes from a source you trust before running it. Each release lists a SHA-256 value you can check.
 
+## Development tasks
+
+Choose a Git project under **Development tasks** and say what you need. 404Human then:
+
+1. makes a copy of the last commit, so your own files are not touched,
+2. runs your test command once to see where things stand,
+3. lets one CLI member make the change in the copy,
+4. runs the tests again itself, without network access,
+5. asks a member from another provider to review the difference, and sends it back for another attempt if needed.
+
+You see the test output, the review and the full difference. Nothing reaches your project until you press **Apply to project**, and you can undo it. 404Human never commits or pushes for you.
+
+- You need [Git for Windows](https://git-scm.com/downloads/win) and a project with at least one commit. Changes you have not committed are not in the copy.
+- Running tests, and letting Codex make changes, relies on the isolation built into Codex on recent versions of Windows 11. Without it no tests are run, and you decide from the difference and the review.
+- Claude Code only edits files, because its commands cannot be isolated on Windows. API members can review.
+- One task runs at a time. It usually uses more quota than a chat round.
+
 ## Language
 
 Use the menu at the top right to choose English, Traditional Chinese or Simplified Chinese. It changes the interface and the language members reply in. The first start follows Windows. Earlier messages stay as they were written.
@@ -132,6 +149,7 @@ Each service has its own terms about other programs calling its CLI, and they ma
 - Models can be wrong, and can be wrong together. Agreement is not proof.
 - Windows only.
 - One round at a time.
+- Development tasks are new and have been tried on small projects on one Windows 11 computer. Tests that need the network do not work, and submodules and Git LFS files are not copied.
 - API connections are new and have been tested against a simulated service only, not yet against each real one.
 - Antigravity thinks for a while before text appears. A lower effort level in the model settings can help.
 - Voice input comes from the browser, which may send audio to a recognition service.
@@ -181,7 +199,7 @@ npm test
 
 ## Roadmap
 
-We’re exploring structured debates with rebuttals, routing tasks by model capabilities and available budget, and handing work between tools with permission checks and automated tests. These are future directions beyond the current beta.
+We’re exploring structured debates with rebuttals, routing tasks by model capabilities and available budget, and letting the Lead split a development task between several members. These are future directions beyond the current beta.
 
 ## How it was made
 

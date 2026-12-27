@@ -426,3 +426,22 @@ dialog #noteType{flex:none;width:auto}
 #useChoices input{width:16px;height:16px;margin:0;accent-color:#85e6cb}
 #useChoices small{display:block}
 #popup h3{font-size:15px;margin:14px 0 6px}
+dialog:has(#devView),dialog:has(#devForm){width:min(860px,95vw);max-width:95vw}
+dialog:has(#devTasks){width:min(640px,95vw);max-width:95vw}
+#popup .devRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;width:100%;text-align:left;align-items:center;padding:11px 13px;margin-bottom:8px;border:1px solid #ffffff18;border-radius:10px}
+.devRow b{font-weight:600;overflow-wrap:anywhere}.devRow small{grid-column:1}.devRow .devState{grid-column:2;grid-row:1/3}
+.devState{font-size:12.5px;padding:3px 10px;border-radius:20px;background:#ffffff12;color:#c1c8d2;white-space:nowrap}
+.devState.good{background:#1a4634;color:#8affbc}.devState.warn{background:#4b3a1c;color:#ffd99a}.devState.busy{background:#1d3c45;color:#9be7f5}
+#devForm{display:grid;gap:12px}#devForm label:not(.apiCheck),#devMore label:not(.apiCheck){display:grid;gap:6px}
+.devProject{display:grid;gap:6px;justify-items:start}.devProject small{overflow-wrap:anywhere}
+.devPair{display:grid;grid-template-columns:1fr 1fr;gap:12px}#devForm select{min-width:0}
+.devGoal{white-space:pre-wrap;margin:0 0 6px;color:#f2f5fc}
+#devSteps{list-style:none;margin:6px 0 14px;padding:0;display:grid;gap:9px}
+#devSteps li{border-left:3px solid #4a515c;padding:1px 0 1px 12px}#devSteps li.good{border-color:#52c78a}#devSteps li.bad{border-color:#e5786d}#devSteps li.warn{border-color:#d9a648}#devSteps li.busy{border-color:#62c4d8}
+#devSteps b{font-weight:600}#devSteps li>div{color:#c1c8d2;overflow-wrap:anywhere;white-space:pre-wrap;margin-top:3px}
+.devOut{max-height:30vh;overflow:auto;white-space:pre-wrap;background:#101216;padding:10px;border-radius:8px;font:13px/1.55 Consolas,monospace}
+#devMore{display:grid;gap:12px}#devMore h3{margin:0}#devDiff{display:grid;gap:8px}#devDiff summary,#devSteps summary{cursor:pointer;padding:4px 0}#devDiff code{overflow-wrap:anywhere}
+#devDiff .delta{max-height:46vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}#devDiff .delta>*{display:block;min-height:1.5em}
+.devFlag{color:#ffd99a}.devApply{display:grid;gap:9px;padding:13px;border:1px solid #ffffff1c;border-radius:10px}
+#devMore .danger{color:#ffada4;background:none}#devMore>button{justify-self:start}
+@media(max-width:560px){.devPair{grid-template-columns:1fr}}

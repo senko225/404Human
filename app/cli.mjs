@@ -59,7 +59,7 @@ function partialSupport(exe,dir,test=supportsPartials){
  return capability.get(exe)
 }
 const features=new Map()
-function codexFeatures(exe,dir){
+export function codexFeatures(exe,dir){
  if(!features.has(exe)){
   const wanted=new Promise((resolve,reject)=>execFile(exe,['features','list'],{cwd:dir,env:cleanEnv(),windowsHide:true,timeout:15000,encoding:'utf8'},(error,out)=>error?reject(Error('無法確認 Codex 的工具限制，已停止呼叫。')):resolve(out)))
   features.set(exe,wanted)
@@ -162,13 +162,17 @@ async function call(id,prompt,dir,signal,model,effort,files,onPreview,web,live=f
    }catch{answer=''}
    if(code&&!live||!answer){
      if(live&&/^[^{]*工具，已停止$/.test(result.error||''))return reject(Error(result.error))
-     const raw=err+(live?result.error||'':failureText(id,out))
-     const msg=/unsupported.*(model|effort)|model.*(unavailable|not available|not supported|not found)|invalid.*effort|access to.*model/i.test(raw)?'模型或投入程度不可用，請重新整理清單並檢查帳號權限':/quota|rate.limit|usage limit|429/i.test(raw)?'已達用量限制':/login|log in|not logged|sign in|unauthorized|401/i.test(raw)?'請在官方 CLI 重新登入':/unknown option|invalid value|unknown flag|unrecognized option/i.test(raw)?'CLI 版本或參數不相容':'請檢查登入、網路和用量'
-     return reject(Error(msg+'（退出碼 '+code+'）'))
+     return reject(Error(failureMessage(id,live?'':out,err+(live?result.error||'':''),code)))
    }
    resolve(answer.trim().slice(0,10000))
  })
  }).finally(payload.cleanup)
+}
+
+export function failureMessage(id,out,err,code){
+ const raw=err+failureText(id,out)
+ const msg=/unsupported.*(model|effort)|model.*(unavailable|not available|not supported|not found)|invalid.*effort|access to.*model/i.test(raw)?'模型或投入程度不可用，請重新整理清單並檢查帳號權限':/quota|rate.limit|usage limit|429/i.test(raw)?'已達用量限制':/login|log in|not logged|sign in|unauthorized|401/i.test(raw)?'請在官方 CLI 重新登入':/unknown option|invalid value|unknown flag|unrecognized option/i.test(raw)?'CLI 版本或參數不相容':'請檢查登入、網路和用量'
+ return msg+'（退出碼 '+code+'）'
 }
 
 // Only what the CLI reports as an error. Reply text or tool lists must not decide the cause.

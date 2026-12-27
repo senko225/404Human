@@ -8,9 +8,9 @@ using System.Windows.Forms;
 using System.Threading;
 using System.Globalization;
 [assembly:AssemblyTitle("404Human")]
-[assembly:AssemblyVersion("1.13.0.0")]
+[assembly:AssemblyVersion("1.14.0.0")]
 class Desktop {
- static string app="404Human 1.13.0";
+ static string app="404Human 1.14.0";
  static string here=AppDomain.CurrentDomain.BaseDirectory;
  // The launcher follows Windows. The page has its own language menu.
  static string say(string hant,string hans,string en){
@@ -67,7 +67,7 @@ class Desktop {
   using(var client=new WebClient()){
    client.Proxy=null;
    for(int i=0;i<80;i++){
-    try{var status=client.DownloadString(url+"/status");ready=status.Contains("\"app\":\"404Human\"")&&status.Contains("\"version\":\"1.13.0\"");break;}
+    try{var status=client.DownloadString(url+"/status");ready=status.Contains("\"app\":\"404Human\"")&&status.Contains("\"version\":\"1.14.0\"");break;}
     // The service may have been stopping when it looked occupied. Start it again once it is gone.
     catch(WebException){Thread.Sleep(150);if(i%20==10&&!occupied())run("server.mjs");}
    }

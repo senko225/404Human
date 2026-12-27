@@ -902,9 +902,131 @@ CLI 和 API	CLI and API
 被點名的成員來源已關閉，請在「CLI 與 API」調整。	The source of a member you named is off. Change it under “CLI and API”.
 這個對話沒有可用來源的成員，請在「協作成員」或「CLI 與 API」調整。	No member here has a source that is on. Change this under “Members” or “CLI and API”.
 主管的來源已關閉，請在「CLI 與 API」調整。	The Lead’s source is off. Change it under “CLI and API”.
+開發任務	Development tasks
+· 進行中	· running
+· 待驗收	· to review
+選一個 Git 專案並說明需求。一位成員在專案的副本中修改，程式實際執行測試，再由另一家的模型審查。你確認後才會改動專案。	Choose a Git project and say what you need. One member works in a copy of the project, the tests are really run, and a model from another provider reviews the result. Your project changes only after you confirm.
+還沒有開發任務。	No development tasks yet.
+新增開發任務	New development task
+待你判斷	Needs your decision
+至少需要一位 CLI 成員負責修改，以及一位不同來源的成員負責審查。請先在「協作成員」或「CLI 與 API」準備。	You need one CLI member to make changes and one member from a different source to review. Set them up under “Members” or “CLI and API”.
+開始	Start
+Claude Code 在 Windows 上無法隔離指令，所以只讓它改檔，測試仍由 404Human 執行。	Claude Code cannot isolate commands on Windows, so it only edits files. 404Human still runs the tests.
+請在開啟的視窗選擇資料夾…	Choose a folder in the window that opened…
+尚未選擇專案。	No project chosen yet.
+未在分支上	not on a branch
+個檔案	file(s)
+個檔案。	file(s).
+。注意：有	~. Note:
+項改動尚未提交，副本不會包含它們。	uncommitted change(s) will not be in the copy.
+測試輸出	Test output
+修改前的測試就沒有通過	Tests already failed before any change
+修改前的測試通過	Tests passed before any change
+第	Attempt
+次修改 ·	·
+測試逾時，已中止	Tests took too long and were stopped
+測試沒有通過	Tests failed
+測試通過	Tests passed
+沒有執行測試，這台電腦無法使用隔離環境	Tests were not run: isolation is not available on this computer
+沒有設定測試指令	No test command was set
+審查通過 ·	Review passed ·
+審查沒有完成 ·	Review not completed ·
+審查者認為需要修正 ·	The reviewer asks for a fix ·
+已改動	Changed
+沒有完成	Not finished
+副本和專案相同，沒有差異。	The copy matches the project. There is no difference.
+新增	Added
+刪除	Deleted
+測試檔	test file
+沒有可顯示的文字差異	No text difference to show
+差異太長，只顯示前面的部分。	The difference is long. Only the first part is shown.
+正在讀取差異…	Reading the difference…
+無法讀取差異。	The difference could not be read.
+差異	Difference
+已寫入專案，但沒有提交到 Git。請自行檢查後再提交。	Written to the project but not committed to Git. Check it yourself before you commit.
+測試或審查沒有全部通過，我已自行檢查差異	The tests or the review did not all pass. I have checked the difference myself
+套用到專案	Apply to project
+會改動專案中的檔案，不會提交或推送。套用後可以復原。	This changes files in your project. It does not commit or push. You can undo it afterwards.
+復原這次套用	Undo this
+刪除任務和副本	Delete task and copy
+所有開發任務	All development tasks
+已套用	Applied
+已復原。	Undone.
+刪除任務和副本？	Delete the task and its copy?
+已套用到專案的改動會保留，但之後無法再復原。	Changes already applied stay in your project, but you can no longer undo them here.
+副本中的修改會一起刪除，無法復原。你的專案不受影響。	The changes in the copy are deleted too and cannot be recovered. Your project is not affected.
+確認刪除	Delete
+選擇專案資料夾	Choose project folder
+需要是 Git 專案，並且至少提交過一次。	It must be a Git project with at least one commit.
+要做什麼	What to do
+例如：匯出時檔名加上日期，並補上測試。一次只交代一件事，效果較好。	For example: add the date to the export file name and add a test. One thing at a time works best.
+測試指令	Test command
+例如 npm test，沒有可留空	Such as npm test. Leave empty if there is none
+測試在隔離環境執行，不能連網，也讀不到專案以外的檔案。	Tests run in isolation: no network, and no access to files outside the project.
+最多嘗試	Attempts at most
+1 次	1
+2 次	2
+3 次	3
+每次修改限時	Time limit per attempt
+5 分鐘	5 minutes
+10 分鐘	10 minutes
+20 分鐘	20 minutes
+一次開發任務使用的額度通常比一次聊天多。修改者可以讀取副本中的所有檔案，審查者會收到差異和測試結果，內容會送到各自的服務。	A development task usually uses more quota than a chat round. The member making changes can read every file in the copy; the reviewer gets the difference and the test result. What they read is sent to their services.
+我確認專案中沒有不能送出的機密	I confirm the project holds no secrets that must not be sent
+補充說明	Extra notes
+還要改什麼？可以留空，直接依測試與審查結果繼續	What else should change? Leave empty to continue from the test and review results
+再改一次	Try again
+準備中	Preparing
+修改中	Editing
+測試中	Testing
+審查中	Reviewing
+找不到這項開發任務。	This development task was not found.
+另一項開發任務正在進行，請先等待或停止。	Another development task is running. Wait for it or stop it first.
+請重新選擇專案資料夾。	Choose the project folder again.
+請用 1 到 2000 字說明要做什麼。	Say what to do in 1 to 2000 characters.
+測試指令限一行、300 字以內。	The test command must be one line of up to 300 characters.
+請先確認會送出的內容。	Confirm what will be sent first.
+修改者必須是 CLI 成員，API 成員只能審查。	Only a CLI member can make changes. An API member can review.
+修改者與審查者必須使用不同的來源。	The two members must come from different sources.
+這台電腦無法使用 Codex 的隔離功能，請改由其他成員修改。	Codex’s isolation is not available on this computer. Choose another member to make changes.
+隔離環境中找不到測試指令使用的程式，還沒有呼叫模型。	The program in the test command was not found inside the isolation. No model has been called.
+成員沒有改動任何檔案。	The member changed no files.
+差異太大，無法交給審查者。請把任務拆小。	The difference is too large for the reviewer. Split the task.
+這項任務目前不能繼續。	This task cannot continue now.
+補充說明限 1000 字。	Extra notes are limited to 1000 characters.
+這項任務已經結束。	This task has already ended.
+請等這項任務結束。	Wait for this task to finish.
+這項任務還沒有可以查看的內容。	There is nothing to show for this task yet.
+這項任務的副本不在這台電腦上。	The copy for this task is not on this computer.
+這項任務目前不能套用。	This task cannot be applied now.
+測試或審查沒有全部通過，請再確認一次。	The tests or the review did not all pass. Confirm once more.
+這項任務還沒有套用。	This task has not been applied.
+請先停止這項任務。	Stop this task first.
+審查者的回覆格式不符。	The reviewer’s reply had the wrong format.
+隔離測試需要 Codex，請先安裝。	Isolated tests need Codex. Install it first.
+找不到這個 CLI，請先安裝。	This CLI was not found. Install it first.
+成員需要的動作不在允許範圍內，已停止。	The member needed an action that is not allowed, so it stopped.
+找不到 Git，請先安裝 Git for Windows。	Git was not found. Install Git for Windows first.
+請選擇本機磁碟中的專案資料夾。	Choose a project folder on a local disk.
+這個資料夾不是 Git 專案。請先在專案中執行 git init 並提交一次。	This folder is not a Git project. Run git init in it and commit once first.
+請選擇 Git 專案最上層的資料夾。	Choose the top folder of the Git project.
+這個 Git 專案還沒有任何提交，請先提交一次。	This Git project has no commits yet. Commit once first.
+這個專案超過 20000 個檔案，目前無法處理。	This project has more than 20000 files, which is not supported yet.
+專案在準備期間有新的提交，請重新開始。	A new commit was made while preparing. Start again.
+副本中的檔案過多，已停止。	The copy holds too many files, so the task stopped.
+成員在副本中建立了 Git 資料，已停止。	The member created Git data in the copy, so the task stopped.
+成員在副本中建立了連結，已停止。	The member created a link in the copy, so the task stopped.
+副本內容和你看到的差異不同，請重新檢查。	The copy no longer matches the difference you saw. Check it again.
+沒有可以套用的改動。	There is nothing to apply.
+寫入專案失敗，已還原改過的檔案。請確認檔案沒有被其他程式鎖住。	Writing to the project failed and the files were put back. Check that no other program has them locked.
+找不到這位成員，請重新選擇。	This member was not found. Choose again.
+這位成員的來源已改變，請建立新的任務。	This member’s source has changed. Create a new task.
+這位成員目前無法使用，請在「CLI 與 API」檢查。	This member cannot be used right now. Check it under “CLI and API”.
 `.trim().split('\n').map(line=>line.split('\t')))
 // Server text with something filled in. The parts in brackets are translated too when they are known.
 const englishPatterns=[
+ [/^開發任務 · (.+)：([^，：]+?)(?:，([^]+))?$/,(name,status,why)=>'Development task · '+name+': '+status+(why?'. '+why:'')],
+ [/^(差異包含不允許的路徑|專案中的這個路徑是連結，無法套用|專案中的檔案已經不同，沒有套用|套用後這個檔案又有改動，沒有復原|Git 無法完成這個步驟)：([^]+)$/,(what,x)=>({'差':'The difference contains a path that is not allowed','套':'This file changed again after it was applied, so nothing was undone','G':'Git could not finish this step'}[what[0]]||(what.includes('連結')?'This path in the project is a link, so nothing was applied':'This file in the project is different now, so nothing was applied'))+': '+x],
  [/^(.+)（HTTP (\d+)）$/,(x,n)=>x+' (HTTP '+n+')'],
  [/^等待超過 (\d+) 秒$/,n=>'No reply within '+n+' seconds'],
  [/^找不到 (.+)，請檢查 PATH。$/,x=>x+' was not found. Check that it is installed and on PATH.'],

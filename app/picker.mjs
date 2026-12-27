@@ -20,8 +20,24 @@ try {
  }
 } finally { $d.Dispose() }
 `
+const folderDialog=`
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Windows.Forms
+$d=New-Object System.Windows.Forms.FolderBrowserDialog
+$d.Description='404Human - Select the top folder of one local Git project'
+$d.ShowNewFolderButton=$false
+try {
+ if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){
+  $drive=New-Object System.IO.DriveInfo([IO.Path]::GetPathRoot($d.SelectedPath))
+  if($drive.DriveType -ne 'Fixed'){ throw 'Local drive required' }
+  [Console]::Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($d.SelectedPath)))
+ }
+} finally { $d.Dispose() }
+`
 let busy=false
-export async function pick(){
+export const pick=()=>show(dialog)
+export const pickFolder=()=>show(folderDialog)
+async function show(dialog){
  if(busy)throw Error('請先完成目前的檔案選擇。')
  busy=true
  try{
