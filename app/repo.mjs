@@ -25,10 +25,11 @@ const linked=p=>{try{return lstatSync(p).isSymbolicLink()}catch{return false}}
 export async function inspect(path){
  const chosen=resolve(path)
  check(/^[a-z]:\\/i.test(chosen)&&chosen!==parse(chosen).root,'請選擇本機磁碟中的專案資料夾。')
- let root
- try{root=resolve((await at(chosen,['rev-parse','--show-toplevel'])).trim())}
+ let root,inside
+ try{inside=(await at(chosen,['rev-parse','--show-prefix'])).trim();root=resolve((await at(chosen,['rev-parse','--show-toplevel'])).trim())}
  catch(e){throw /找不到 Git/.test(e.message)?e:Error('這個資料夾不是 Git 專案。請先在專案中執行 git init 並提交一次。')}
- check(root.toLowerCase()===chosen.toLowerCase(),'請選擇 Git 專案最上層的資料夾。')
+ // Git decides: the same folder can be written in other ways, such as C:\Users\RUNNER~1.
+ check(!inside,'請選擇 Git 專案最上層的資料夾。')
  let head
  try{head=(await at(root,['rev-parse','--verify','HEAD^{commit}'])).trim()}catch{throw Error('這個 Git 專案還沒有任何提交，請先提交一次。')}
  const [branch,status,list]=await Promise.all([at(root,['branch','--show-current']),at(root,['status','--porcelain','-z']),at(root,['ls-tree','-r','-z','--name-only','HEAD'])])

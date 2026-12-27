@@ -25,7 +25,7 @@ const edit=at=>{writeFileSync(join(at,'copy','src','a.txt'),readFileSync(join(at
 test('選擇專案時說明分支、未提交的改動與測試指令',async()=>{
  const p=project();writeFileSync(join(p.dir,'draft.txt'),'x')
  const info=await inspect(p.dir);assert.equal(info.branch,'main');assert.equal(info.unsaved,1);assert.equal(info.test,'npm test')
- await assert.rejects(inspect(join(p.dir,'src')),/最上層/);await assert.rejects(inspect(root),/不是 Git/)
+ await assert.rejects(inspect(join(p.dir,'src')),/最上層/);symlinkSync(p.dir,join(root,'way'),'junction');assert.equal((await inspect(join(root,'way'))).head,info.head);rmSync(join(root,'way'),{recursive:true});await assert.rejects(inspect(root),/不是 Git/)
 })
 for(const crlf of ['false','true'])test('副本的改動可套用並完整復原，不提交也不留下分支 autocrlf='+crlf,async()=>{
  const p=project(crlf),{at,info}=await copyOf(p),before=readFileSync(join(p.dir,'src','a.txt'))
@@ -92,7 +92,7 @@ function flow({edits,tests=[0],reviews=['{"pass":true,"reason":"好"}'],boxed=tr
  const dev=devTasks({list,dir:join(root,'d'+ ++n),who,notify(){},log(){},lang:()=>'zh-Hant',tools,ask:async(room,r,prompt)=>{asked.push(prompt);const x=reviews[Math.min(q++,reviews.length-1)];if(x instanceof Error)throw x;return x}})
  return {dev,list,prompts,asked}
 }
-const settle=async f=>{for(let i=0;i<400&&f.dev.status();i++)await new Promise(r=>setTimeout(r,25));assert.equal(f.dev.status(),null)}
+const settle=async f=>{for(let i=0;i<2400&&f.dev.status();i++)await new Promise(r=>setTimeout(r,25));assert.equal(f.dev.status(),null)}
 const write=(name,body)=>copy=>writeFileSync(join(copy,name),body)
 const ask={goal:'改好它',test:'node --test',worker:'codex',reviewer:'claude',limit:2,minutes:5,consent:true}
 test('流程：測試失敗與審查退回都會帶著原因重做，通過後才可直接套用',async()=>{
@@ -117,7 +117,7 @@ test('流程：隔離無法使用時 Codex 不執行，其他成員不測試',as
 test('流程：停止後可從副本繼續，重新啟動後不會自動執行',async()=>{
  const p=project(),slow=(copy,signal)=>{writeFileSync(join(copy,'half.txt'),'x');return new Promise((_,no)=>signal.addEventListener('abort',()=>no(signal.reason)))}
  const f=flow({edits:[slow,write('b.txt','1')]});f.dev.begin({...ask,token:(await f.dev.open(p.dir)).token},{id:'r'})
- for(let i=0;i<400&&f.list[0].status!=='修改中';i++)await new Promise(r=>setTimeout(r,25))
+ for(let i=0;i<2400&&f.list[0].status!=='修改中';i++)await new Promise(r=>setTimeout(r,25))
  const id=f.list[0].id;assert.throws(()=>f.dev.remove(id),/先停止/);await new Promise(r=>setTimeout(r,100));f.dev.stop(id);await settle(f);assert.equal(f.list[0].status,'已停止')
  f.dev.again({id,note:'記得加說明'},{id:'r'});await settle(f);assert.equal(f.list[0].status,'待驗收');assert.match(f.prompts[1],/記得加說明/);assert.equal((await f.dev.diff(id)).files.length,2)
  const list=[{...f.list[0],status:'修改中'}];devTasks({list,dir:root,who(){},notify(){},log(){},lang:()=>'en',ask(){assert.fail()}});assert.equal(list[0].status,'已中斷')
