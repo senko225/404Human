@@ -31,6 +31,7 @@ import {captureStore,parseReply} from './capture.mjs'
 import {workspace} from './workspace.mjs'
 import * as picker from './picker.mjs'
 import {devTasks} from './devtasks.mjs'
+import {workTasks} from './worktasks.mjs'
 import {collaboration} from './collaboration.mjs'
 const root=dirnameOf(), port=Number(process.env.HUMAN_PORT||40428),host='127.0.0.1:'+port,url='http://'+host
 function dirnameOf(){return fileURLToPath(new URL('.',import.meta.url))}
@@ -126,22 +127,23 @@ function windowLeft(){
  leaving=setTimeout(()=>{
   leaving=null
   if(clients.size||state.onClose==='stay')return
-  if(active||review.status()||setups.size||dev.status())return windowLeft()
-  stop(true);dev.halt();broadcast();process.exit()
+  if(active||review.status()||setups.size||dev.status()||work.status())return windowLeft()
+  stop(true);dev.halt();work.halt();broadcast();process.exit()
  },8000)
 }
 const rooms=()=>state.projects.flatMap(p=>p.rooms)
+function who(room,id,provider){
+ check(room?.members.some(m=>m.id===id),'找不到這位成員，請重新選擇。')
+ const m=identity(room,manager,id)
+ check(!provider||m.provider===provider,'這位成員的來源已改變，請建立新的任務。')
+ check(ready(m.provider),'這位成員目前無法使用，請在「CLI 與 API」檢查。')
+ return {name:labelsOf(room,state.lang)[id],provider:m.provider,cli:!isApi(m.provider),settings:()=>modelFor(m.provider,m.pref)}
+}
 // Development tasks run beside the chat. Members keep their models but get no private notes or memory.
 state.dev=Array.isArray(state.dev)?state.dev:[]
 const dev=devTasks({list:state.dev,dir:join(data,'dev'),lang:()=>state.lang,notify:()=>broadcast(),
  log:(room,t)=>say(room,'system','開發任務 · '+t.name+'：'+t.status+(t.error?'，'+t.error:''),'live'),
- who(room,id,provider){
-  check(room?.members.some(m=>m.id===id),'找不到這位成員，請重新選擇。')
-  const m=identity(room,manager,id)
-  check(!provider||m.provider===provider,'這位成員的來源已改變，請建立新的任務。')
-  check(ready(m.provider),'這位成員目前無法使用，請在「CLI 與 API」檢查。')
-  return {name:labelsOf(room,state.lang)[id],provider:m.provider,cli:!isApi(m.provider),settings:()=>modelFor(m.provider,m.pref)}
- },
+ who,
  async ask(room,{id,provider},prompt,folder,signal){
   const {pref}=identity(room,manager,id),cfg=await modelFor(provider,pref)
   return ask(provider,prompt,join(folder,'review'),signal,cfg.model,cfg.effort)
@@ -161,8 +163,28 @@ async function devCommand(b){
  }
  return {}
 }
+// Work mode also runs beside the chat, with real tools in one folder and without private notes or memory.
+state.work=Array.isArray(state.work)?state.work:[]
+const work=workTasks({list:state.work,dir:join(data,'work'),own:[root,data],lang:()=>state.lang,notify:()=>broadcast(),who,
+ push:x=>{const packet='event: work\ndata: '+JSON.stringify(x)+'\n\n';for(const c of clients)c.write(packet)},
+ log:(room,t)=>say(room,'system','工作 · '+t.name+'：'+t.status+(t.rounds.at(-1).error?'，'+t.rounds.at(-1).error:''),'live')})
+async function workCommand(b){
+ if(b.action==='workPick'){const path=await picker.pickFolder('Select the folder a member may work in');return path?work.open(path):{cancelled:true}}
+ const t=b.id===undefined?null:work.find(b.id),room=rooms().find(x=>x.id===(t?.room||b.room))
+ if(b.action==='workRead')return work.read(b.id)
+ if(b.action==='workAnswer')work.answer(b)
+ else if(b.action==='workStop')work.stop(b.id)
+ else if(b.action==='workUndo')return {count:work.undo(b)}
+ else if(b.action==='workRemove')work.remove(b.id)
+ else{
+  check(room,'找不到頻道')
+  if(b.action==='workStart')return {id:work.begin(b,room)}
+  check(b.action==='workAgain');work.again(b,room)
+ }
+ return {}
+}
 for(const r of rooms())initialize(r)
-function snapshot(){return JSON.stringify({...state,dev:dev.list(),apis:state.apis.map(c=>({...c,ready:usable(c,keys),keyed:keys.has(c)})),archivedProjects:(state.archivedProjects||[]).map(p=>({id:p.rooms[0].id,name:p.name,count:p.rooms.length})),review:review.status()&&{...review.status(),room:reviewRoom.id},notes:entries(),pending:capture.pending(),installed:{...installed,...Object.fromEntries(state.apis.map(c=>[c.id,usable(c,keys)]))},hiddenCount:hidden.count(),active:publicActivity(active),setups:Object.fromEntries(setups)})}
+function snapshot(){return JSON.stringify({...state,dev:dev.list(),work:work.list(),apis:state.apis.map(c=>({...c,ready:usable(c,keys),keyed:keys.has(c)})),archivedProjects:(state.archivedProjects||[]).map(p=>({id:p.rooms[0].id,name:p.name,count:p.rooms.length})),review:review.status()&&{...review.status(),room:reviewRoom.id},notes:entries(),pending:capture.pending(),installed:{...installed,...Object.fromEntries(state.apis.map(c=>[c.id,usable(c,keys)]))},hiddenCount:hidden.count(),active:publicActivity(active),setups:Object.fromEntries(setups)})}
 function broadcast(){
  save.run(JSON.stringify(state))
  const packet='data: '+snapshot()+'\n\n'
@@ -201,7 +223,8 @@ async function prepareTurns(a,requests){
  a.ctrl.signal.throwIfAborted()
  const {r}=a
  const labels=labelsOf(r,a.round.lang)
- const shared=recent(r,labels)
+ // Antigravity gets its prompt on the command line, and Windows allows 32,767 characters there, so it keeps the smaller limit.
+ const shared=recent(r,labels,a.round.position+1,requests.some(x=>identity(r,manager,x.role).provider==='agy')?9500:undefined)
  // Independent answers: nobody sees what others wrote this round, also after a retry or recovery.
  const alone=policyOf(a.round).independent&&requests.every(x=>x.kind!=='end')
  const current=alone?{skip:shared.skip,text:recent({history:r.history.slice(0,a.round.position+1)},labels).text}:shared
@@ -594,7 +617,7 @@ async function apiCommand(b){
  }
  broadcast();return JSON.stringify({id:next.id,joined})
 }
-const files={'/dev.js':['dev.js','text/javascript'],'/apis.js':['apis.js','text/javascript'],'/hans.js':['hans.js','text/javascript'],'/en.js':['en.js','text/javascript'],'/i18n.js':['i18n.js','text/javascript'],'/':['index.html','text/html'],'/style.css':['style.css','text/css'],'/markdown.js':['markdown.js','text/javascript'],'/app.js':['app.js','text/javascript'],'/points.js':['points.js','text/javascript'],'/icons.svg':['icons.svg','image/svg+xml'],'/logo.svg':['logo.svg','image/svg+xml']}
+const files={'/dev.js':['dev.js','text/javascript'],'/work.js':['work.js','text/javascript'],'/apis.js':['apis.js','text/javascript'],'/hans.js':['hans.js','text/javascript'],'/en.js':['en.js','text/javascript'],'/i18n.js':['i18n.js','text/javascript'],'/':['index.html','text/html'],'/style.css':['style.css','text/css'],'/markdown.js':['markdown.js','text/javascript'],'/app.js':['app.js','text/javascript'],'/points.js':['points.js','text/javascript'],'/icons.svg':['icons.svg','image/svg+xml'],'/logo.svg':['logo.svg','image/svg+xml']}
 const server=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
@@ -603,7 +626,7 @@ const server=http.createServer(async(req,res)=>{
  try{
  check(req.headers.host===host&&(!req.headers.origin||req.headers.origin===url)&&(!req.headers['sec-fetch-site']||['none','same-origin'].includes(req.headers['sec-fetch-site'])),'拒絕跨站連線')
  if(leaving)windowLeft()
- if(req.method==='GET'&&req.url==='/status')return res.end(JSON.stringify({app:'404Human',version:'1.14.0',busy:!!active||!!review.status()||!!dev.status()}))
+ if(req.method==='GET'&&req.url==='/status')return res.end(JSON.stringify({app:'404Human',version:'1.15.0',busy:!!active||!!review.status()||!!dev.status()||!!work.status()}))
  if(req.method==='GET'&&Object.hasOwn(files,req.url)){
  const [file,type]=files[req.url];res.setHeader('Content-Type',type+'; charset=utf-8');
  const body=readFileSync(join(root,'public',file))
@@ -665,6 +688,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if(['apiModels','saveApi','removeApi'].includes(b.action))return res.end(await apiCommand(b))
  if(/^dev[A-Z]/.test(b.action))return res.end(JSON.stringify(await devCommand(b)))
+ if(/^work[A-Z]/.test(b.action))return res.end(JSON.stringify(await workCommand(b)))
  if(b.action==='cancelReview'){review.cancel(b.id);return res.end('ok')}
  if(review.status())check(!['send','recover','config','shutdown','file'].includes(b.action),'檔案交叉審查中，請先等待或中止。')
  if(b.action==='file'){
@@ -687,7 +711,7 @@ const server=http.createServer(async(req,res)=>{
   res.setHeader('Content-Type','application/json; charset=utf-8')
   return res.end(JSON.stringify(result))
  }
- if(b.action==='shutdown'){if(b.idleOnly)check(!active&&!dev.status(),'正在討論');stop(true);dev.halt();broadcast();res.end('bye');setTimeout(()=>process.exit(),250);return}
+ if(b.action==='shutdown'){if(b.idleOnly)check(!active&&!dev.status()&&!work.status(),'正在討論');stop(true);dev.halt();work.halt();broadcast();res.end('bye');setTimeout(()=>process.exit(),250);return}
  res.end(command(b))
  }catch(e){res.writeHead(400);res.end(e.message)}
 })
@@ -696,7 +720,7 @@ function launch(){
 }
 server.on('error',e=>{if(e.code==='EADDRINUSE')fetch(url+'/logo.svg').then(r=>r.text()).then(s=>{if(s.includes('404Human'))launch();else console.error('Port occupied')});else throw e})
 server.listen(port,'127.0.0.1',()=>{broadcast();console.log('404Human '+url);launch()})
-process.on('SIGINT',()=>{stop(true);dev.halt();broadcast();process.exit()})
+process.on('SIGINT',()=>{stop(true);dev.halt();work.halt();broadcast();process.exit()})
 
 
 

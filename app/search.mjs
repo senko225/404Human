@@ -92,16 +92,26 @@ export function createSearch(){
  }
  return {sync,context,search,close:()=>db.close()}
 }
-export function recent(room,labels){
- const skip=new Set(),lines=[]
- let left=9500
- for(let i=room.history.length-1;i>=0&&lines.length<30&&left>0;i--){
-  const m=room.history[i]
-  if(m.mode!=='live'||m.who==='system')continue
-  const line=labels[m.who]+'：'+m.text
+// Replies from position "from" on belong to the current round. None of them may be lost because it came first:
+// when they do not fit, the longest are shortened to the same length. The middle goes, because
+// a comparison asks for the point others may miss in the last line.
+export function recent(room,labels,from=room.history.length,round=13000){
+ const skip=new Set(),lines=[],used=i=>{const m=room.history[i];return m.mode==='live'&&m.who!=='system'},lineOf=i=>labels[room.history[i].who]+'：'+room.history[i].text
+ const now=room.history.map((_,i)=>i).slice(from).filter(used).map(i=>({i,line:lineOf(i)}))
+ let space=round,n=now.length
+ for(const x of now.toSorted((a,b)=>a.line.length-b.line.length)){
+  const share=Math.floor(space/n--)
+  if(x.line.length<=share)skip.add(x.i)
+  else{const tail=Math.floor(share*.4);x.line=x.line.slice(0,share-tail-5)+' […] '+x.line.slice(-tail)}
+  space-=x.line.length
+ }
+ let left=9500-(round-space)
+ for(let i=from-1;i>=0&&lines.length+now.length<30&&left>0;i--){
+  if(!used(i))continue
+  const line=lineOf(i)
   if(line.length<=left)skip.add(i)
   lines.unshift(line.slice(-left));left-=line.length+1
  }
- return {skip,text:lines.join('\n')}
+ return {skip,text:[...lines,...now.map(x=>x.line)].join('\n')}
 }
 

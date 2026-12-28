@@ -79,6 +79,21 @@ You need 64-bit Windows. Microsoft Edge is recommended. So far this has been tes
 
 The program is not digitally signed, so Windows may show "Windows protected your PC". Make sure the file comes from a source you trust before running it. Each release lists a SHA-256 value you can check.
 
+## Work mode
+
+Choose a folder under **Work mode**, say what you need, and let one Claude Code or Codex member do it: read files (PDFs included), change files, run commands, look things up. You see each step as it happens. Afterwards you can give the next step or let another member take over.
+
+| Permission | What it allows |
+|---|---|
+| Read only | Reading files in the folder |
+| Ask each time (default) | Asks you before changing files or running commands |
+| Automatic in the folder | Changes files in the folder directly and asks before other risky steps |
+
+- Changes are made in your folder itself. It is backed up first, every change is listed afterwards, and you can undo them. Changes outside the folder and other effects of commands cannot be undone.
+- Codex runs commands in isolation, without network access or access to files outside the folder. Claude Code cannot isolate commands on Windows, so it asks you about every one. Refuse a command you do not understand.
+- Web access is off by default. If a question is not answered for 30 minutes, the task stops.
+- Folders with more than 5,000 files or 300 MB cannot be backed up and are read only. The backup leaves out `.git` and downloaded packages such as `node_modules`.
+
 ## Development tasks
 
 Choose a Git project under **Development tasks** and say what you need. 404Human then:
@@ -149,6 +164,7 @@ Each service has its own terms about other programs calling its CLI, and they ma
 - Models can be wrong, and can be wrong together. Agreement is not proof.
 - Windows only.
 - One round at a time.
+- Work mode is new, has been tried on one Windows 11 computer, and cannot control a browser yet. Codex needs pdftotext on the computer to read PDFs, so give PDFs to Claude Code.
 - Development tasks are new and have been tried on small projects on one Windows 11 computer. Tests that need the network do not work, and submodules and Git LFS files are not copied.
 - API connections are new and have been tested against a simulated service only, not yet against each real one.
 - Antigravity thinks for a while before text appears. A lower effort level in the model settings can help.

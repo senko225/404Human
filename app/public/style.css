@@ -445,3 +445,27 @@ dialog:has(#devTasks){width:min(640px,95vw);max-width:95vw}
 .devFlag{color:#ffd99a}.devApply{display:grid;gap:9px;padding:13px;border:1px solid #ffffff1c;border-radius:10px}
 #devMore .danger{color:#ffada4;background:none}#devMore>button{justify-self:start}
 @media(max-width:560px){.devPair{grid-template-columns:1fr}}
+
+dialog:has(#workView),dialog:has(.workForm){width:min(860px,95vw);max-width:95vw}
+dialog:has(#workTasks){width:min(640px,95vw);max-width:95vw}
+#workBar:not([hidden]){display:flex;align-items:center;gap:14px;flex:none;align-self:center;width:min(768px,calc(100% - 28px));margin:10px 0;padding:10px 14px;background:#372d21;border:1px solid #79603f;border-radius:10px}
+#workBar span{overflow-wrap:anywhere}#workBar button{margin-left:auto;flex:none;border:1px solid #79603f;padding:6px 12px}
+.workForm{display:grid;gap:12px}.workForm label:not(.apiCheck){display:grid;gap:6px}
+#workLevel{border:0;margin:0;padding:0;display:grid;gap:8px}#workLevel legend{padding:0;margin-bottom:6px}
+#workLevel label:not(.apiCheck){display:flex;gap:10px;align-items:flex-start;border:1px solid #ffffff18;border-radius:10px;padding:10px 12px;cursor:pointer}#workLevel label:has(:checked){border-color:#52c78a}
+#workLevel input{flex:none;width:auto;margin-top:4px}#workLevel span{display:grid;gap:2px}
+.workWarn{color:#ffd99a}
+.workRound{display:grid;gap:9px;padding:14px 0;border-top:1px solid #ffffff14}.workRound h3{margin:4px 0 0}.workRound>details>summary{cursor:pointer}.workRound>*{min-width:0}
+.workRound .devGoal{margin:0;padding:10px 13px;background:#ffffff0c;border-radius:10px}
+.workSteps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px}.workSteps li{min-width:0}
+.workSteps li>div:not(.messageBody),.workSteps summary{display:flex;gap:9px;align-items:flex-start;color:#c1c8d2}.workSteps summary{cursor:pointer}
+.workSteps svg{width:15px;height:15px;flex:none;margin-top:4px}.workSteps span{min-width:0;overflow-wrap:anywhere}.workSteps em{font-style:normal;font-size:12.5px;color:#ffd99a}.workSteps em.dim{color:var(--dim)}
+.workSteps li.run span{color:#9be7f5}.workSteps li.fail svg{color:#e5786d}.workSteps li.ok svg{color:#52c78a}
+.workSteps .say,#workLive{color:#e3e7ee}#workLive:empty{display:none}
+.workAsk{display:grid;gap:10px;padding:14px;border:1px solid #79603f;background:#2b251d;border-radius:12px}.workAsk h3,.workAsk p{margin:0;overflow-wrap:anywhere}
+.workAsk .delta,.workChanges .delta{max-height:40vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.workAsk .delta>*,.workChanges .delta>*{display:block;min-height:1.5em}
+.workAnswers{display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end}.workAnswers button,#workState button{width:auto;flex:none;margin:0}
+.workSteps code,.workAsk code,.workChanges code{font-family:Consolas,'Microsoft JhengHei UI',monospace;font-size:14px;overflow-wrap:anywhere}
+.workAnswer{padding:2px 0}.workChanges{display:grid;gap:6px}.workChanges summary{cursor:pointer;overflow-wrap:anywhere}
+#workView>.danger,#workUndo{justify-self:start}#workView>.danger{color:#ffada4;background:none}#workNext{padding-top:14px;border-top:1px solid #ffffff14}
+@media(max-width:560px){.workAnswers{display:grid}.workAnswers .primary{order:-1}}

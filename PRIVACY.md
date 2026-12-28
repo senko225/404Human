@@ -21,6 +21,8 @@
 - In chat, members cannot read or write your files or run commands. This is enforced with CLI options, so the actual effect still depends on each CLI.
 - Antigravity has no option to turn off its built-in search. When "Check the web" is off, it is only told in text not to use it.
 - "Project files" handles only files you choose yourself, and shows the difference before writing.
+- "Work mode" is separate and only starts when you choose a folder. The member may read every file in it; what it reads goes to its service. Changes are made in the folder itself. The earlier versions, the steps and the answers are kept in `data\work` until you delete the task.
+- In work mode, a Claude Code command that you allow is not isolated and can reach other files and the network. Codex runs its commands in isolation. With web access on, search terms go to the member's service.
 - "Development tasks" is separate and only starts when you choose a project. The member making changes works in a copy under `data\dev` and may read everything in it; what it reads goes to its service. The reviewer is sent the difference and the test output. Your project is changed only when you press "Apply to project".
 - Tests, and commands run by Codex or Antigravity, run in the isolation of Codex or Antigravity, which blocked outside files and the network when tested. Copies stay until you delete the task.
 

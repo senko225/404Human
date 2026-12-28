@@ -24,7 +24,7 @@ const folderDialog=`
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Windows.Forms
 $d=New-Object System.Windows.Forms.FolderBrowserDialog
-$d.Description='404Human - Select the top folder of one local Git project'
+$d.Description='404Human - __TITLE__'
 $d.ShowNewFolderButton=$false
 try {
  if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){
@@ -36,7 +36,8 @@ try {
 `
 let busy=false
 export const pick=()=>show(dialog)
-export const pickFolder=()=>show(folderDialog)
+// The title is one of ours, never text from the page.
+export const pickFolder=(title='Select the top folder of one local Git project')=>show(folderDialog.replace('__TITLE__',title))
 async function show(dialog){
  if(busy)throw Error('請先完成目前的檔案選擇。')
  busy=true

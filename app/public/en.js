@@ -1022,9 +1022,118 @@ Claude Code 在 Windows 上無法隔離指令，所以只讓它改檔，測試�
 找不到這位成員，請重新選擇。	This member was not found. Choose again.
 這位成員的來源已改變，請建立新的任務。	This member’s source has changed. Create a new task.
 這位成員目前無法使用，請在「CLI 與 API」檢查。	This member cannot be used right now. Check it under “CLI and API”.
+工作模式	Work mode
+：選一個資料夾，讓一位成員實際讀檔、改檔和執行指令。有風險的步驟會先問你，改動可以復原。	: choose a folder and let one member read files, change files and run commands. It asks you before risky steps, and changes can be undone.
+Claude Code 在 Windows 上無法隔離指令，所以每個指令都會問你。	Claude Code cannot isolate commands on Windows, so it asks you about every command.
+Codex 的指令在隔離環境中執行，不能連網，也讀不到資料夾以外的檔案。	Codex runs commands in isolation: no network, and no access to files outside the folder.
+· 可上網	· web allowed
+· 等你確認	· needs your answer
+等你確認	Needs your answer
+你允許了	you allowed this
+你拒絕了	you refused this
+例如：讀完資料夾裡的 PDF，整理成一份重點摘要，存成「摘要.md」。	For example: read the PDF in this folder, write a summary of its key points and save it as summary.md.
+修改和刪除的檔案會回到執行前的內容，新增的檔案會移出資料夾，保留在這項工作的紀錄中。資料夾以外的改動和指令的其他影響無法復原。	Changed and deleted files go back to how they were. New files are moved out of the folder and kept with this task’s record. Changes outside the folder and other effects of commands cannot be undone.
+個步驟	~ step{s}
+改檔	Edit
+已新增	New
+已修改	Changed
+已刪除	Deleted
+個步驟等你確認。	~ more steps need your answer.
+後面還有	Then
+允許一次	Allow once
+分鐘	~ min
+秒	~ s
+刪除紀錄	Delete record
+刪除紀錄？	Delete this record?
+只能讀取資料夾裡的檔案，不會改動任何東西。	Can only read files in the folder. Nothing is changed.
+只讀	Read only
+可以上網查資料	Can look things up on the web
+可以改檔和執行指令，但每次都會先問你。	Can change files and run commands, but asks you each time.
+在你選的資料夾外面，之後無法自動復原。	This is outside the folder you chose and cannot be undone automatically.
+執行	Run
+執行的成員	Member
+尚未選擇資料夾。	No folder chosen yet.
+工作模式目前支援 Claude Code 和 Codex。請先在「CLI 與 API」安裝並登入其中一個，並確認這個對話有它的成員。	Work mode supports Claude Code and Codex for now. Install and sign in to one of them under “CLI and API”, and make sure this conversation has a member that uses it.
+工作比聊天使用更多額度。成員可以讀取這個資料夾裡的所有檔案，讀到的內容會送到它所屬的服務。	This uses more quota than a chat. The member can read every file in this folder, and what it reads is sent to its service.
+已復原	Undid
+已復原的改動	Changes that were undone
+建議選一個只放這次工作內容的資料夾。	Choose a folder that holds only what this task needs.
+復原這次的改動	Undo these changes
+復原這次的改動？	Undo these changes?
+想修改這些檔案	Wants to change these files
+想新增這個檔案	Wants to create this file
+想修改這個檔案	Wants to change this file
+想執行這個指令	Wants to run this command
+想開啟這個網址	Wants to open this address
+成員的說明：	The member says:
+成員與權限	Member and permissions
+我確認資料夾裡沒有不能送出的機密	I confirm that the folder holds nothing confidential that must not be sent
+所有工作	All tasks
+拒絕	Refuse
+接著做	Next
+搜尋檔案	Search files
+搜尋詞會送到成員所屬的服務。常見的技術文件網站會直接開啟，其他網站會先問你。	Search terms are sent to the member’s service. Well-known documentation sites open directly; it asks you before opening others.
+搜尋詞會送到成員所屬的服務。	Search terms are sent to the member’s service.
+改動的檔案	Changed files
+改動紀錄不在這台電腦上。	The record of these changes is not on this computer.
+新增工作	New task
+時間上限	Time limit
+會刪除這項工作的過程、回答和備份，之後無法再復原它的改動。資料夾裡的檔案不受影響。	The steps, answers and backups of this task will be deleted, and its changes can no longer be undone. Files in the folder are not affected.
+會在隔離環境中執行，不能連網，也碰不到資料夾以外的檔案。	It runs in isolation: no network, and no access to files outside the folder.
+查網路	Web
+檔案很多	Many files
+權限	Permissions
+正在準備…	Preparing…
+每次詢問	Ask each time
+沒有成功	did not succeed
+沒有改動資料夾裡的檔案。	No files in the folder were changed.
+注意：裡面有可能存放密碼或金鑰的檔案：	Note: these files may hold passwords or keys:
+無法比對這次的改動，請自行檢查資料夾。	The changes could not be compared. Check the folder yourself.
+直接修改資料夾裡的檔案，碰到其他有風險的事才問你。	Changes files in the folder directly and asks you only before other risky steps.
+確認復原	Undo
+網址會送到這個網站。確認裡面沒有你的資料。	The address is sent to this site. Check that it holds none of your data.
+補充要求或下一步。可以換另一位成員接手。	Add to the request or give the next step. Another member can take over.
+讀 PDF 需要電腦上有 pdftotext，PDF 建議交給 Claude Code。	Codex needs pdftotext on this computer to read PDFs, so Claude Code is the better choice for them.
+讀取	Read
+資料夾內自動	Automatic in the folder
+這一輪允許相同指令	Allow this same command this round
+這一輪允許這個網站	Allow this site this round
+這一輪都允許改檔	Allow all file changes this round
+這個對話沒有可用的 Claude Code 或 Codex 成員。	This conversation has no Claude Code or Codex member that can be used.
+這個指令沒有隔離，可以碰到電腦上的其他檔案和網路。看不懂就先拒絕。	This command is not isolated. It can reach other files on the computer and the network. If you do not understand it, refuse it.
+這個檔案會影響其他工具的行為，請看清楚內容。	This file changes how other tools behave. Read the change carefully.
+這個資料夾太大，無法在執行前備份，只能用「只讀」。	This folder is too large to back up first, so only “Read only” is available.
+過程	Steps
+選一個資料夾，交代一件事，讓一位成員實際動手：讀檔、改檔、執行指令、查資料。有風險的步驟會先問你，改動可以復原。	Choose a folder, give one task, and let one member do it: read files, change files, run commands, look things up. It asks you before risky steps, and changes can be undone.
+選擇資料夾	Choose folder
+還沒有工作。	No tasks yet.
+：成員需要你確認一個步驟	: a member needs your answer on a step
+請選擇本機磁碟中的資料夾。	Choose a folder on a local drive.
+找不到這個資料夾。	This folder was not found.
+範圍太大。請選擇一個只放這次工作內容的資料夾。	That covers too much. Choose a folder that holds only what this task needs.
+這是系統或程式的資料夾，不能用來工作。	This folder belongs to Windows or a program and cannot be used.
+這個資料夾存放其他程式的資料，不能用來工作。	This folder holds other programs’ data and cannot be used.
+這個資料夾存放設定或金鑰，不能用來工作。	This folder holds settings or keys and cannot be used.
+這個資料夾包含 404Human 自己的程式或資料，不能用來工作。	This folder contains 404Human itself or its data and cannot be used.
+資料夾太大，無法在執行前備份。	The folder is too large to back up first.
+找不到這項工作。	This task was not found.
+另一項工作正在進行，請先等待或停止。	Another task is running. Wait for it or stop it first.
+請用 1 到 8000 字說明要做什麼。	Describe the task in 1 to 8000 characters.
+工作模式目前只支援 Claude Code 和 Codex 的成員。	Work mode only supports members that use Claude Code or Codex for now.
+請重新選擇資料夾。	Choose the folder again.
+這台電腦無法使用 Codex 的隔離功能，請改由 Claude Code 執行。	Codex’s isolation does not work on this computer. Use Claude Code instead.
+等待確認超過 30 分鐘，已停止。	No answer within 30 minutes, so the task stopped.
+這個步驟已經處理過了。	This step has already been answered.
+這項工作已經結束。	This task has already ended.
+請先復原較新的一次。	Undo the newer round first.
+請先停止這項工作。	Stop this task first.
 `.trim().split('\n').map(line=>line.split('\t')))
 // Server text with something filled in. The parts in brackets are translated too when they are known.
 const englishPatterns=[
+ [/^工作 · (.+)：([^，：]+?)(?:，([^]+))?$/,(name,status,why)=>'Work · '+name+': '+status+(why?'. '+why:'')],
+ [/^「([^]+)」之後又有改動，沒有復原任何檔案。$/,p=>'“'+p+'” was changed again afterwards, so no file was undone.'],
+ [/^「([^]+)」正在被其他程式使用，復原還沒完成。請關閉那個程式後再按一次。$/,p=>'“'+p+'” is in use by another program, so the undo is not finished. Close that program and try again.'],
+ [/^無法備份「([^]+)」，請關閉正在使用它的程式後再試。$/,p=>'“'+p+'” could not be backed up. Close the program that is using it and try again.'],
  [/^開發任務 · (.+)：([^，：]+?)(?:，([^]+))?$/,(name,status,why)=>'Development task · '+name+': '+status+(why?'. '+why:'')],
  [/^(差異包含不允許的路徑|專案中的這個路徑是連結，無法套用|專案中的檔案已經不同，沒有套用|套用後這個檔案又有改動，沒有復原|Git 無法完成這個步驟)：([^]+)$/,(what,x)=>({'差':'The difference contains a path that is not allowed','套':'This file changed again after it was applied, so nothing was undone','G':'Git could not finish this step'}[what[0]]||(what.includes('連結')?'This path in the project is a link, so nothing was applied':'This file in the project is different now, so nothing was applied'))+': '+x],
  [/^(.+)（HTTP (\d+)）$/,(x,n)=>x+' (HTTP '+n+')'],

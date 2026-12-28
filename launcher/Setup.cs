@@ -14,11 +14,11 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 [assembly:AssemblyTitle("404Human Setup")]
 [assembly:AssemblyProduct("404Human")]
-[assembly:AssemblyVersion("1.14.0.0")]
+[assembly:AssemblyVersion("1.15.0.0")]
 // One source, two programs: with an embedded payload.zip it installs, without one it uninstalls.
 // Installs for the current user only. No administrator rights, no network access.
 class Setup {
- const string version="1.14.0",listName="installed.txt",keyName=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\404Human";
+ const string version="1.15.0",listName="installed.txt",keyName=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\404Human";
  static bool quiet;
  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
  static string say(string hant,string hans,string en){

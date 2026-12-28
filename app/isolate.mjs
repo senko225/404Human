@@ -10,10 +10,10 @@ const {agyResult,claudeResult,cleanEnv,codexFeatures,failureMessage,locate,model
 
 const system=n=>join(process.env.SystemRoot||'C:\\Windows','System32',n)
 // Codex's own Windows isolation: everything on the disk is closed, then the folder and what programs need are opened.
-export function box(reads=[]){
+export function box(reads=[],write=true){
  const files=[[':root','deny'],[':minimal','read'],...reads.map(p=>[p,'read'])].map(([p,v])=>JSON.stringify(p)+'='+JSON.stringify(v))
- return ['windows.sandbox="mxc"','default_permissions="h404"','permissions.h404.extends=":workspace"',
-  'permissions.h404.filesystem={'+files.join(',')+',":workspace_roots"={"."="write"}}'].flatMap(x=>['-c',x])
+ return ['windows.sandbox="mxc"','default_permissions="h404"','permissions.h404.extends="'+(write?':workspace':':read-only')+'"',
+  'permissions.h404.filesystem={'+files.join(',')+',":workspace_roots"={"."="'+(write?'write':'read')+'"}}'].flatMap(x=>['-c',x])
 }
 // Programs under the user's own folder, such as a per-user Python, are closed by default. Open the folder of each one the command names.
 export function toolFolders(command,path=process.env.PATH||'',home=homedir()){

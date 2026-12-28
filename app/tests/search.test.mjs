@@ -36,6 +36,15 @@ test('主管和成員讀取分離，更新權限、封存及撤回後立刻生�
  sync([doc('資料庫權限','1',{archived:1,version:4})])
  assert.equal(ask('boss').refs.length,1)
 })
+test('本輪每位成員的回答都會交給主管，不因先完成而被切掉',()=>{
+ const ids=['a','b','c','d','e'],labels={user:'使用者',...Object.fromEntries(ids.map(x=>[x,x]))}
+ const room=size=>({history:[{who:'user',mode:'live',text:'舊問題'},{who:'a',mode:'live',text:'舊回答'},{who:'user',mode:'live',text:'問題'},...ids.map((who,i)=>({who,mode:'live',text:'<'+i+'x'.repeat(i===4?40:size)+i+'>'})),{who:'system',mode:'live',text:'訊息'}]})
+ const full=recent(room(2300),labels,3);for(const i of [0,1,2,3,4])assert.ok(full.text.includes('<'+i)&&full.text.includes(i+'>'));for(const i of [3,4,5,6,7])assert.ok(full.skip.has(i))
+ // Too long for everyone: the long ones lose the same amount, the short one nothing, and the order stays.
+ const cut=recent(room(9000),labels,3).text,parts=cut.split('\n');assert.ok(cut.length<=13010);assert.equal(parts.length,5);assert.ok(parts[4].endsWith('4>'));const sizes=parts.slice(0,4).map(x=>x.length);assert.ok(Math.max(...sizes)-Math.min(...sizes)<=1);for(const i of [0,1,2,3])assert.ok(parts[i].startsWith(ids[i]+'：<'+i)&&parts[i].includes(' […] ')&&parts[i].endsWith(i+'>'))
+ const small=recent(room(2300),labels,3,9500).text;assert.ok(small.length<=9510);for(const i of [0,1,2,3,4])assert.ok(small.includes('<'+i))
+ assert.match(recent(room(50),labels,3).text,/舊問題[^]*舊回答[^]*問題[^]*<0/)
+})
 test('近期對話不重複載入，召回有總上限且保留鎖定項目',t=>{
  const {idx,sync,room}=fixture(t,Array.from({length:400},(_,i)=>msg('調整燈光'+i,i)))
  const {skip,text}=recent(room,{user:'使用者'})

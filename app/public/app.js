@@ -176,7 +176,7 @@ function render(){
  el('nav').innerHTML=L`<div class="tree">${btn('newRoom','plus',T('新增對話'),'item')}${btn('lookup','search',T('搜尋對話'),'item')}<h4>專案${btn('newProject','plus')}</h4>
  ${state.projects.map((proj,i)=>'<div class="projectRow">'+btn('project:'+i,'folder',proj.name,'item folder')+btn('manageProject:'+proj.rooms[0].id,'','•••','projectMore').replace('title="•••"',T('title="管理專案 · ')+h(proj.name)+T('" aria-label="管理專案 · ')+h(proj.name)+'"')+'</div>'+(proj===p?proj.rooms.map(x=>btn('room:'+x.id,'',x.name,'item thread '+(r===x?'current':''))).join(''):'')).join('')}
  ${state.archivedProjects?.length?btn('archivedProjects','box',T('已移除的專案 · ')+state.archivedProjects.length,'item removedProjects'):''}
- <hr><h4>工作區</h4>${btn('files','folder',T('專案檔案'),'item')}${btn('dev','terminal',T('開發任務')+devMark(),'item')}${btn('tasks','kanban',T('任務看板')+(r.rounds?.some(x=>x.status==='等待恢復')?T(' · 中斷'):''),'item')}${btn('library','database',T('記憶中心')+(state.pending?.length?' · '+state.pending.length+T(' 待確認'):''),'item')}${btn('ideas','box',T('想法收藏')+(state.ideas?.length?' · '+state.ideas.length:''),'item')}${btn('memory','users',T('角色記憶'),'item')}${btn('config','terminal',T('協作成員'),'item')}${btn('apis','zap',T('CLI 與 API')+(state.use==='cli'?T(' · 只用 CLI'):state.use==='api'?T(' · 只用 API'):''),'item')}${btn('export','file-text',T('匯出對話'),'item')}</div>
+ <hr><h4>工作區</h4>${btn('files','folder',T('專案檔案'),'item')}${btn('work','monitor',T('工作模式')+workMark(),'item')}${btn('dev','terminal',T('開發任務')+devMark(),'item')}${btn('tasks','kanban',T('任務看板')+(r.rounds?.some(x=>x.status==='等待恢復')?T(' · 中斷'):''),'item')}${btn('library','database',T('記憶中心')+(state.pending?.length?' · '+state.pending.length+T(' 待確認'):''),'item')}${btn('ideas','box',T('想法收藏')+(state.ideas?.length?' · '+state.ideas.length:''),'item')}${btn('memory','users',T('角色記憶'),'item')}${btn('config','terminal',T('協作成員'),'item')}${btn('apis','zap',T('CLI 與 API')+(state.use==='cli'?T(' · 只用 CLI'):state.use==='api'?T(' · 只用 API'):''),'item')}${btn('export','file-text',T('匯出對話'),'item')}</div>
  <div id="profile" class="line">${avatar('user')}<div>你<br><small><i class="dot"></i>在線</small></div>${btn('help','settings')}</div>`
  el('channel').innerHTML=btn('home','folder',p.name,'crumb')+' / <span>'+h(r.name)+'</span>'+btn('search','search')+btn('team','users',T('團隊'))
  el('modelQuick').innerHTML=btn('model:'+(r.on?'boss':r.players[0]),'chevron-down',r.on?(state.manager.model||names[state.manager.boss])+' · '+(state.manager.profile?.effort||T('預設')):T('模型與投入程度'),'',!!state.active||!!state.review).replace('<button','<button type="button"')
@@ -496,7 +496,7 @@ const actions={
  demo:()=>{const p=sendParallel(room);return cmd('send',{mode:'demo',collab:getCollab(room),...(p!==undefined?{parallel:p}:{})})},toggle:()=>config({on:!r.on}),pause:()=>cmd('pause'),stop:()=>cmd('stop'),
  at(){modal(T('指名發言'),[...(r.on?['boss']:[]),...usablePlayers()].map(x=>btn('mention:'+x,'at-sign',names[x])).join('<br>'))},
  mention:x=>insert('@'+names[x]+' '),idea:()=>insert(T('如何縮短 Blender 渲染時間，同時保留畫質？')),
- help(){modal(T('404Human  ·  1.14.0 測試版'),T('<p><b>對照</b>：每位成員同時各自作答，彼此看不到，最後整理共同看法、分歧、只有一人想到的重點，以及可能都漏掉的地方。</p><p><b>結論裡的「⋯」</b>：查看成員的原話、追問這一點，或收藏。追問時成員會各自表態，並說明什麼會讓他們改變看法。</p><p><b>不同視角</b>：讓成員分別以反對者、新手、務實的人作答，每輪輪換。</p><p><b>其他模式</b>：快速回答由一位成員處理；研究和創意會由主管分工；自由討論可互相回應。對照與研究可開啟聯網查證。每輪最多 6 次呼叫。</p><p>用 @ 指定成員。只指定一位時，由他直接回答。</p><p>按 Enter 發送，Shift + Enter 換行。停止會終止當前的 CLI，已送出的請求仍可能計入額度。</p><p>模型可能出錯，重要資訊請自行查證。對話存在這台電腦，提問內容會送到參與的 CLI 所屬服務。</p><p>本機服務 ')+h(location.origin)+T('<br>要備份或還原，先停止本機服務，再開啟「404Human 資料管理」。</p>')+'<label class="apiCheck"><input id="closeStops" type="checkbox" '+(state.onClose==='stay'?'':'checked')+'> '+T('關閉所有視窗後，一起停止本機服務')+'</label>'+T('<small>進行中的討論會先完成。取消勾選，服務就會留在背景。</small>')+(state.hiddenCount?T('<p>有 ')+state.hiddenCount+T(' 份被隱藏的回覆保留在這台電腦，供查明原因，可能包含草稿或私人備註。位置：程式資料夾的 data\\hidden</p>')+btn('clearHidden','x',T('刪除被隱藏的回覆'),'outline')+' ':'')+btn('shutdown','square',T('停止本機服務'),'outline'));el('closeStops').onchange=async e=>{const box=e.target;if(await cmd('setClose',{value:box.checked?'stop':'stay'})===undefined)box.checked=!box.checked}},
+ help(){modal(T('404Human  ·  1.15.0 測試版'),T('<p><b>對照</b>：每位成員同時各自作答，彼此看不到，最後整理共同看法、分歧、只有一人想到的重點，以及可能都漏掉的地方。</p><p><b>結論裡的「⋯」</b>：查看成員的原話、追問這一點，或收藏。追問時成員會各自表態，並說明什麼會讓他們改變看法。</p><p><b>不同視角</b>：讓成員分別以反對者、新手、務實的人作答，每輪輪換。</p><p><b>工作模式</b>：選一個資料夾，讓一位成員實際讀檔、改檔和執行指令。有風險的步驟會先問你，改動可以復原。</p><p><b>其他模式</b>：快速回答由一位成員處理；研究和創意會由主管分工；自由討論可互相回應。對照與研究可開啟聯網查證。每輪最多 6 次呼叫。</p><p>用 @ 指定成員。只指定一位時，由他直接回答。</p><p>按 Enter 發送，Shift + Enter 換行。停止會終止當前的 CLI，已送出的請求仍可能計入額度。</p><p>模型可能出錯，重要資訊請自行查證。對話存在這台電腦，提問內容會送到參與的 CLI 所屬服務。</p><p>本機服務 ')+h(location.origin)+T('<br>要備份或還原，先停止本機服務，再開啟「404Human 資料管理」。</p>')+'<label class="apiCheck"><input id="closeStops" type="checkbox" '+(state.onClose==='stay'?'':'checked')+'> '+T('關閉所有視窗後，一起停止本機服務')+'</label>'+T('<small>進行中的討論會先完成。取消勾選，服務就會留在背景。</small>')+(state.hiddenCount?T('<p>有 ')+state.hiddenCount+T(' 份被隱藏的回覆保留在這台電腦，供查明原因，可能包含草稿或私人備註。位置：程式資料夾的 data\\hidden</p>')+btn('clearHidden','x',T('刪除被隱藏的回覆'),'outline')+' ':'')+btn('shutdown','square',T('停止本機服務'),'outline'));el('closeStops').onchange=async e=>{const box=e.target;if(await cmd('setClose',{value:box.checked?'stop':'stay'})===undefined)box.checked=!box.checked}},
  clearHidden:async()=>{if(await cmd('clearHidden')){$('dialog').close();toast(T('已刪除。'))}},
  shutdown:()=>modal(T('停止本機服務？'),T('<p>所有視窗都會中斷連線，紀錄仍會保存。</p>'),T('確認停止'),async()=>{if(await cmd('shutdown'))connectionStatus(T('服務已停止。請先重新啟動 404Human，再按重新連線。'),true)}),
  close(){}
@@ -634,6 +634,7 @@ function connect(){
   if(state.active.tasks[0]?.id===task.id)state.active.preview=update.text
   drawPreview()
  })
+ source.addEventListener('work',e=>{if(stream===source&&connected)workLive(JSON.parse(e.data))})
  source.onmessage=e=>{
   if(stream!==source)return
   let next
@@ -648,6 +649,7 @@ function connect(){
   connected=true;attempts=0;state=next
   setupsChanged()
   devChanged()
+  workChanged()
   openPendingBranch()
   document.body.classList.remove('initializing')
   el('input').disabled=false;el('navToggle').disabled=false
@@ -680,7 +682,8 @@ el('lang').onchange=()=>{
  if(unsavedWork())modal(T('切換語言？'),T('<p>頁面會重新載入。已加入的附件，以及專案檔案的草稿與授權會清除。輸入框的文字會保留。</p>'),T('切換'),change)
  else change()
 }
-connect()
+// The first update needs every script on the page, and those after this one may still be loading.
+document.addEventListener('DOMContentLoaded',()=>connect())
 
 const kinds=['核心','偏好','專案','經驗','事件','工作']
 const kindOptions=kinds.map(k=>'<option value="'+k+'">'+tr(k)+'</option>').join('')

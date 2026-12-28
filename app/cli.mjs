@@ -68,7 +68,7 @@ export function codexFeatures(exe,dir){
  return features.get(exe)
 }
 const outside=new Map()
-function codexOutside(exe,dir,lock){
+export function codexOutside(exe,dir,lock){
  if(!outside.has(exe)){
   const wanted=new Promise((resolve,reject)=>execFile(exe,['mcp',...lock,'list','--json'],{cwd:dir,env:cleanEnv(),windowsHide:true,timeout:15000,encoding:'utf8'},(error,out)=>{try{if(error)throw error;resolve(mcpOff(out))}catch(e){reject(e)}}))
   outside.set(exe,wanted)
